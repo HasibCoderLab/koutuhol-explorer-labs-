@@ -1,36 +1,226 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Koutuhol Explorer Labs — কৌতূহল Explorer Labs
 
-## Getting Started
+A bilingual (Bangla-first, English via `next-intl`) science & curiosity media site.
+**Question. Explore. Discover.**
 
-First, run the development server:
+Built with Next.js 16 (App Router, Cache Components + Partial Prefetching), React 19,
+Tailwind CSS v4, shadcn/ui on Base UI, `react-icons`, Motion, React Hook Form + Zod,
+Resend, and a client-only 3D space scene built with `three`, `@react-three/fiber` and
+`@react-three/drei`.
+
+- Bangla (default): `/bn`
+- English: `/en`
+- Dark theme only (no light mode, no theme toggle)
+
+---
+
+## Getting started
+
+Requirements: Node.js 20.9+ and pnpm.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
+cp .env.example .env.local   # optional for local dev; forms need Resend keys to send
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000> — it redirects to `/bn` (or `/en` by browser language).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command          | What it does                                  |
+| ---------------- | --------------------------------------------- |
+| `pnpm dev`       | Start the development server                  |
+| `pnpm build`     | Production build                              |
+| `pnpm start`     | Serve the production build                    |
+| `pnpm lint`      | ESLint (`eslint-config-next`)                 |
+| `pnpm typecheck` | TypeScript with `--noEmit`                    |
 
-## Learn More
+### Environment variables
 
-To learn more about Next.js, take a look at the following resources:
+Copy `.env.example` to `.env.local` and fill in what you need:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Variable                      | Purpose                                                                 |
+| ----------------------------- | ----------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`        | Canonical origin for metadata, Open Graph, sitemap and robots.          |
+| `NEXT_PUBLIC_YOUTUBE_URL`     | The YouTube channel link (header, hero, footer, JSON-LD).               |
+| `RESEND_API_KEY`              | Resend API key for the question and contact forms.                      |
+| `RESEND_FROM_EMAIL`           | Verified sender address (empty → Resend onboarding sender).             |
+| `CONTACT_TO_EMAIL`            | Inbox receiving question + contact submissions.                         |
+| `NEXT_PUBLIC_ADS_ENABLED`     | Reserved: ads stay off and render nothing unless `"true"` + real ad content. |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Without the three Resend values the forms stay fully validated on the client, and the
+API returns `503 { code: "not_configured" }`, which the UI shows as a localized,
+honest message ("Message delivery is not configured yet…"). Nothing pretends to send.
 
-## Deploy on Vercel
+#### YouTube link — one place only
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The channel URL currently points to the confirmed placeholder channel. It is stored in
+`src/content/site.ts` (env `NEXT_PUBLIC_YOUTUBE_URL`, fallback inside that file). Change
+it there (or in the env) and every button updates. No other social link is shown; add
+real URLs to `siteConfig.socialLinks` only when they exist.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## Project structure
+
+```
+messages/{bn,en}.json        All UI copy (nav, sections, forms, metadata, errors)
+public/brand/                Logo mark / lockup crops + OG image (YT-Logo-Same.png)
+public/textures/             2K planet textures (Solar System Scope, CC BY 4.0) + CREDITS.txt
+public/space/starfield.svg   Static CSS fallback star layer
+src/app/[locale]/            Localized pages (bn, en)
+  page.tsx                   Home (hero + 5 sections)
+  explore/ categories/ categories/[slug]/ blog/ about/ research-policy/ contact/
+  not-found.tsx  error.tsx  [...rest]/page.tsx
+src/app/api/messages/route.ts  POST endpoint for question + contact forms
+src/app/sitemap.ts robots.ts   SEO routes
+src/components/home/         Home sections (hero, documentaries, shorts, categories, research, question)
+src/components/space/        Client-only 3D scene (canvas, sun, planets, particles, asteroids, comets)
+src/components/forms/        QuestionForm, ContactForm + shared status parts
+src/components/ui/           shadcn/ui primitives (Base UI, icons from react-icons)
+src/content/                 Typed content data (categories, topics, research tiers, blog, stories, site)
+src/i18n/                    next-intl routing / navigation / request config
+src/lib/                     Metadata helper, Zod schemas, fetch wrapper, CTA styles, cached time
+src/proxy.ts                 next-intl middleware
+```
+
+### Routes
+
+- `/bn`, `/en` — home page
+- `/explore` — published content (honestly empty for now) + searchable/filterable upcoming topics
+- `/categories`, `/categories/[slug]` — all eight categories and per-category pages (statically generated for every slug × locale)
+- `/blog` — functional search/filter + honest empty state until real articles exist
+- `/about`, `/research-policy`, `/contact` — story/values/palette, three research tiers + process, contact form
+- Unknown paths inside a locale render the localized 404.
+
+---
+
+## Editing content
+
+All content lives in typed modules under `src/content/`:
+
+- **Categories** (`categories.ts`): eight pillars; the first three in `featuredCategoryIds`
+  (Human Science & Psychology, What If? & Hypothetical Science, Real-World Mysteries)
+  get the featured card treatment. Each has a CSS-only `art` description and a `react-icons/lu` icon key.
+- **Topics** (`topics.ts`): every entry is a planned topic with `status: "coming-soon"`.
+  The home "Latest Documentaries" and "Shorts" sections and the category/explore lists read
+  from here. No invented video IDs, view counts, dates or links are stored — do not add
+  them until the videos are actually published.
+- **Published stories** (`stories.ts`): currently empty on purpose. Add real
+  documentaries/Shorts here (with `claimType` and `references`, as the type requires) when
+  they exist; the Explore page already switches to a published grid when the list is non-empty.
+- **Blog** (`blog.ts`): `blogPosts` is empty and the page shows a real empty state; search and
+  category filters become useful as soon as real posts are added.
+- **Research tiers** (`research.ts`): Established Fact / Hypothesis / Speculation with
+  bilingual labels, descriptions and accent colours.
+- **Site config** (`site.ts`): brand names, tagline, URLs, future social links, texture credit.
+
+UI strings are in `messages/bn.json` and `messages/en.json`. When adding a key, add it to
+both files — TypeScript checks message keys used with `useTranslations`/`getTranslations`.
+Each claim tier keeps its colour (cyan = fact, blue = hypothesis, purple = speculation) on
+the home band and the research policy page.
+
+---
+
+## 3D space background
+
+`src/components/home/hero-section.tsx` sits over `<SpaceBackdrop />` (mounted from the home
+page). The scene is composed with the Sun and planets on the right (desktop) or upper area
+(phones) so the hero copy column stays clear; planets keep their natural texture colours,
+while branding colours are used for stars, nebula glow and UI.
+
+Highlights:
+
+- Sun with slowly rotating textured sphere + animated shader corona, eight planets, Saturn's
+  rings (UV-remapped from the Solar System Scope radial strip), Earth's atmosphere and orbiting Moon.
+- Layered shader stars, a slowly rotating spiral galaxy in brand colours, the Milky Way band,
+  fbm-shader nebula planes, instanced low-poly asteroids that drift toward the camera along the
+  outer screen edges (never over the hero text), and occasional shader-tailed comets.
+- Gentle camera parallax from pointer position and scroll.
+
+Performance & accessibility:
+
+- The scene component is **client-only** and code-split (`next/dynamic` with `ssr: false`),
+  mounted from a short timer chain in a client effect after the hero text has painted
+  (deferred decision → WebGL probe → scene chunk).
+- **Lower detail on phones or ≤ 4 logical cores**: fewer stars/galaxy points/asteroids/nebula,
+  lower geometry segments, no MSAA, DPR capped at 1.25 (vs 1.75 on desktop).
+- **Pauses** (`frameloop="never"`) when the hero scrolls out of view (IntersectionObserver) or
+  the tab is hidden (`visibilitychange`).
+- **`prefers-reduced-motion: reduce`**: the 3D scene is never mounted; the static CSS starfield
+  and reveal overrides keep the page calm and readable. Motion listens live for changes.
+- **No WebGL / context loss / runtime error**: an error boundary and context watcher unmount the
+  canvas so the static CSS space layer remains. A `<noscript>` rule keeps reveal blocks visible.
+- The scene fades in over 1.4s once textures resolve, so the static CSS background is always
+  visible underneath (the WebGL canvas is transparent).
+
+Scene math helpers live in `src/components/space/space-math.ts`. The ESLint config disables
+React Compiler's `immutability`/`refs` rules only for the imperative three.js modules inside
+`src/components/space/`.
+
+---
+
+## Forms & validation
+
+- Shared Zod schemas in `src/lib/validation.ts` (discriminated by `kind: "question" | "contact"`).
+  The same factories power client-side validation (localized error messages from
+  `Forms.errors.*`) and server-side validation in `src/app/api/messages/route.ts`.
+- `QuestionForm` (home `#ask` on the home page), `ContactForm` (contact page): React Hook Form +
+  `zodResolver`, Base UI Select via `Controller`, a hidden `website` honeypot, inline errors,
+  `aria-live` success panel and a `sonner` toast.
+- API behavior: `400 invalid`, `503 not_configured` (missing env), `502 send_failed`, `200 ok`.
+  Honeypot hits get a silent `200`. `GET` returns `405`.
+- Update `.env.local` to actually receive mail; tests can POST to `/api/messages` with JSON
+  such as `{ "kind": "question", "name": "...", "email": "...", "category": "what-if", "question": "..." }`.
+
+---
+
+## Cache Components, i18n & Next.js notes
+
+- `next.config.ts` keeps `cacheComponents: true` and `partialPrefetching: true`. They work
+  with `next-intl` because `src/i18n/request.ts` reads the locale with `next/root-params`.
+  If a future `next-intl` upgrade breaks this, turn both flags off and note it in the PR.
+- Under Cache Components, route handlers and pages must not export `runtime`/`dynamic`/
+  `revalidate` segment config. **Do not call `new Date()` directly in server components** —
+  use `getCurrentYear()` / `getBuildTimestamp()` from `src/lib/site-time.ts` (cached with
+  `"use cache"`), e.g. for the footer year and sitemap timestamps.
+- Client-side filter UIs avoid `useSearchParams` on purpose so pages remain static. If you add
+  it, wrap the component in `<Suspense>`.
+- `[...rest]` catch-all delegates unknown paths inside a locale to the localized 404.
+- MDX is configured (`@next/mdx`, `remark-gfm`, `remark-frontmatter`) for future long-form content.
+- Vercel Analytics and Speed Insights are included in the root layout.
+
+---
+
+## Design tokens
+
+Dark theme only. Brand palette (defined in `src/app/globals.css`):
+
+| Token           | Hex       |
+| --------------- | --------- |
+| Deep Space      | `#050711` |
+| Midnight Navy   | `#0B1024` |
+| Electric Cyan   | `#00D9FF` |
+| Neon Blue       | `#168BFF` |
+| Explorer Purple | `#A855F7` |
+| Magenta         | `#D946EF` |
+| Pure White      | `#F8FAFC` |
+| Muted Silver    | `#9CA3AF` |
+
+Signature gradient: Cyan → Blue → Purple. Typography: Hind Siliguri (bn headings) +
+Noto Sans Bengali (bn body); Space Grotesk (en headings) + Inter (en body). Utility classes
+such as `.text-gradient-brand`, `.glass-panel`, `.static-space`, `.stars-layer` and
+`.hero-rise` live in `globals.css`. Shared CTA styles come from `brandButton()` in
+`src/lib/button-styles.ts`.
+
+---
+
+## Credits
+
+- Planet, Moon, Saturn ring and Milky Way textures: [Solar System Scope](https://www.solarsystemscope.com/textures/),
+  licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See
+  `public/textures/CREDITS.txt`; attribution is also shown in the site footer.
+- Icons: [react-icons](https://react-icons.github.io/react-icons/) (Feather via `react-icons/lu`, Simple Icons via `react-icons/si`).
+- UI primitives: [shadcn/ui](https://ui.shadcn.com/) on [Base UI](https://base-ui.com/).
+- Fonts: Google Fonts via `next/font` (Hind Siliguri, Noto Sans Bengali, Space Grotesk, Inter).
