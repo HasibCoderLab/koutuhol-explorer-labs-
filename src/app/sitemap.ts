@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { categories } from "@/content/categories";
 import { siteConfig } from "@/content/site";
 import { routing } from "@/i18n/routing";
+import { getAllContentRoutes } from "@/lib/content";
 import { getBuildTimestamp } from "@/lib/site-time";
 
 const STATIC_PATHS = [
@@ -26,7 +27,15 @@ function languagesFor(path: string) {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date(await getBuildTimestamp());
-  const paths = [...STATIC_PATHS, ...categories.map((category) => `/categories/${category.slug}`)];
+  const paths = [
+    ...STATIC_PATHS,
+    ...categories.map((category) => `/categories/${category.slug}`),
+    ...getAllContentRoutes().map((route) =>
+      route.kind === "story"
+        ? `/stories/${route.slug}`
+        : `/blog/${route.slug}`,
+    ),
+  ];
 
   return paths.flatMap((path) =>
     routing.locales.map((locale) => ({

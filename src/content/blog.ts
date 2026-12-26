@@ -1,20 +1,17 @@
-import type { CategoryId } from "./categories";
-import type { LocalizedText } from "./types";
-
 /**
- * Editorial blog content model.
+ * Editorial blog content access point, separate from `stories.ts`.
  *
- * Kept separate from `stories.ts` (documentaries). Empty for now — no
- * placeholder articles are shown. Future MDX posts can be loaded into this
- * shape.
+ * Authored MDX lives in `content/blog/<slug>/{bn,en}.mdx`, registered in
+ * `src/lib/content/registry.ts` and loaded through `src/lib/content/`.
  */
-export interface BlogPost {
-  slug: string;
-  category: CategoryId;
-  title: LocalizedText;
-  excerpt: LocalizedText;
-  publishedAt: string;
-  readingMinutes?: number;
-}
-
-export const blogPosts: BlogPost[] = [];
+export {
+  getBlogPosts,
+  getBlogPost,
+  getBlogSummaries,
+  getRelatedContent,
+} from "@/lib/content";
+export type {
+  ContentEntry as BlogPost,
+  ContentSummary as BlogPostSummary,
+  ContentReference as Reference,
+} from "@/lib/content";

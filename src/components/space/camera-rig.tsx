@@ -1,21 +1,25 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { CAMERA_Z } from "./space-math";
+import { TAN_HALF_FOV, getFraming } from "./solar-config";
 
 /**
- * Gentle camera parallax driven by the pointer (or a finger's position) and
- * page scroll. Values are damped so motion feels floaty, never jumpy, and the
- * offsets are small enough that the hero text column stays clear of the Sun.
+ * Fixed-distance cinematic camera, slightly above the orbital plane (~20-22°)
+ * with a gentle pointer parallax that orbits the camera around the Sun. The
+ * Sun centre stays at the configured screen position (68% width on desktop,
+ * upper centre on phones) because the framing yaw/pitch offsets are applied
+ * after lookAt. Never zooms automatically.
  */
 export function CameraRig() {
-  const camera = useThree((state) => state.camera);
+  const camera = useThree((state) => state.camera) as THREE.PerspectiveCamera;
+  const size = useThree((state) => state.size);
+  const aspect = size.width / Math.max(size.height, 1);
+  const framing = useMemo(() => getFraming(aspect), [aspect]);
 
   const pointer = useRef({ x: 0, y: 0 });
-  const smooth = useRef({ x: 0, y: 0, scroll: 0 });
-  const lookAt = useRef(new THREE.Vector3(0, 0, -10));
+  const smooth = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
     const onPointerMove = (event: PointerEvent) => {
@@ -35,32 +39,51 @@ export function CameraRig() {
     };
   }, []);
 
+  // Apply the resting pose immediately so the first painted frame is framed.
+  useEffect(() => {
+    const yaw = Math.atan(framing.sunNdcX * TAN_HALF_FOV * aspect);
+    const pitch = Math.atan(framing.sunNdcY * TAN_HALF_FOV);
+    const elev = (framing.elevationDeg * Math.PI) / 180;
+    camera.position.set(
+      0,
+      Math.sin(elev) * framing.distance,
+      Math.cos(elev) * framing.distance,
+    );
+    camera.up.set(0, 1, 0);
+    camera.lookAt(0, 0, 0);
+    camera.rotateY(yaw);
+    camera.rotateX(-pitch);
+    camera.updateMatrixWorld();
+  }, [camera, framing, aspect]);
+
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
     const t = state.clock.elapsedTime;
 
-    const scrollTarget = THREE.MathUtils.clamp(
-      window.scrollY / Math.max(window.innerHeight, 1),
-      0,
-      1.2,
-    );
+    smooth.current.x = THREE.MathUtils.damp(smooth.current.x, pointer.current.x, 2.4, dt);
+    smooth.current.y = THREE.MathUtils.damp(smooth.current.y, pointer.current.y, 2.4, dt);
 
-    smooth.current.x = THREE.MathUtils.damp(smooth.current.x, pointer.current.x, 2.6, dt);
-    smooth.current.y = THREE.MathUtils.damp(smooth.current.y, pointer.current.y, 2.6, dt);
-    smooth.current.scroll = THREE.MathUtils.damp(smooth.current.scroll, scrollTarget, 3.2, dt);
+    const sx = smooth.current.x + Math.sin(t * 0.11) * 0.12;
+    const sy = smooth.current.y + Math.cos(t * 0.09) * 0.08;
 
-    const s = smooth.current;
-    const swayX = Math.sin(t * 0.07) * 0.24;
-    const swayY = Math.cos(t * 0.055) * 0.12;
+    const azimuth = sx * framing.parallaxAzimuth;
+    const elevation =
+      (framing.elevationDeg * Math.PI) / 180 - sy * framing.parallaxElevation;
 
+    const horizontal = Math.cos(elevation) * framing.distance;
     camera.position.set(
-      swayX + s.x * 0.5,
-      swayY - s.y * 0.28 + s.scroll * 0.6,
-      CAMERA_Z + s.scroll * 0.85,
+      Math.sin(azimuth) * horizontal,
+      Math.sin(elevation) * framing.distance,
+      Math.cos(azimuth) * horizontal,
     );
+    camera.up.set(0, 1, 0);
+    camera.lookAt(0, 0, 0);
 
-    lookAt.current.set(s.x * 0.6 + swayX * 0.25, -s.y * 0.1 + s.scroll * 0.22, -10);
-    camera.lookAt(lookAt.current);
+    // Keep the Sun anchored at the composition point while the camera moves.
+    const yaw = Math.atan(framing.sunNdcX * TAN_HALF_FOV * aspect);
+    const pitch = Math.atan(framing.sunNdcY * TAN_HALF_FOV);
+    camera.rotateY(yaw);
+    camera.rotateX(-pitch);
   });
 
   return null;

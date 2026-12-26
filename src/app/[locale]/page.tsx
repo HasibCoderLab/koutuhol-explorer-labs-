@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { AdSlot } from "@/components/ads/ad-slot";
+import { HomeInlineAdSlot } from "@/components/ads/ad-slots";
 import { CategoriesSection } from "@/components/home/categories-section";
 import { DocumentariesSection } from "@/components/home/documentaries-section";
 import { HeroSection } from "@/components/home/hero-section";
@@ -44,7 +44,7 @@ export default function HomePage() {
       <CategoriesSection />
       <ResearchSection />
       {/* Reserved ad slot: renders nothing while ads are disabled. */}
-      <AdSlot slot="home-inline" className="relative bg-[#050711] py-3" />
+      <HomeInlineAdSlot />
       <QuestionSection />
     </>
   );

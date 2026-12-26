@@ -38,7 +38,7 @@ export const researchTiers: ResearchTier[] = [
     term: "Speculation",
     label: { bn: "অনুমান / কল্পনা", en: "Speculation" },
     description: {
-      bn: "বৈজ্ঞানিক ভিত্তি থেকে শুরু করা কল্পনাপ্রসূত সম্ভাবনা। আমরা এটিকে স্পষ্টভাবে ‘অনুমান’ বা ‘কল্পনা’ লেবেল দিই, যাতে তথ্যের সাথে মিশে না যায়।",
+      bn: "বৈজ্ঞানিক ভিত্তি থেকে শুরু করা কল্পনাপ্রসূত সম্ভাবনা। আমরা এটিকে স্পষ্টভাবে ‘অনুমান’ বা ‘কল্পনা’ হিসেবে চিহ্নিত করি, যাতে এটি প্রতিষ্ঠিত তথ্যের সঙ্গে মিশে না যায়।",
       en: "An imaginative possibility inspired by science. We clearly label it as speculation so it never blends into established fact.",
     },
     color: "#A855F7",

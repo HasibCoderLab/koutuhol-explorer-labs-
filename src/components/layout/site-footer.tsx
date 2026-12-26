@@ -58,19 +58,21 @@ export async function SiteFooter() {
           <p className="mt-5 max-w-md text-sm leading-7 text-muted-foreground">
             {t("description")}
           </p>
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <a
-              href={siteConfig.youtubeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${t("youtubeLabel")} — ${common("youtubeNewTab")}`}
-              className={brandButton({ variant: "outline", size: "sm" })}
-            >
-              <SiYoutube aria-hidden="true" />
-              <span>{t("youtubeLabel")}</span>
-              <LuArrowUpRight aria-hidden="true" className="opacity-70" />
-            </a>
-          </div>
+          {siteConfig.youtubeUrl && (
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <a
+                href={siteConfig.youtubeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${t("youtubeLabel")} — ${common("youtubeNewTab")}`}
+                className={brandButton({ variant: "outline", size: "sm" })}
+              >
+                <SiYoutube aria-hidden="true" />
+                <span>{t("youtubeLabel")}</span>
+                <LuArrowUpRight aria-hidden="true" className="opacity-70" />
+              </a>
+            </div>
+          )}
           <p className="mt-6 text-xs font-medium tracking-[0.22em] text-muted-foreground/70 uppercase">
             {common("tagline")}
           </p>
@@ -111,18 +113,20 @@ export async function SiteFooter() {
                 {t("researchLink")}
               </Link>
             </li>
-            <li>
-              <a
-                href={siteConfig.youtubeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-brand-cyan"
-              >
-                <SiYoutube aria-hidden="true" className="size-3.5 text-brand-cyan/80" />
-                {t("youtubeLabel")}
-                <LuArrowUpRight aria-hidden="true" className="size-3 opacity-70" />
-              </a>
-            </li>
+            {siteConfig.youtubeUrl && (
+              <li>
+                <a
+                  href={siteConfig.youtubeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-brand-cyan"
+                >
+                  <SiYoutube aria-hidden="true" className="size-3.5 text-brand-cyan/80" />
+                  {t("youtubeLabel")}
+                  <LuArrowUpRight aria-hidden="true" className="size-3 opacity-70" />
+                </a>
+              </li>
+            )}
           </FooterColumn>
         </div>
       </div>

@@ -58,7 +58,7 @@ export const categories: Category[] = [
       en: "Human Science & Psychology",
     },
     tagline: {
-      bn: "আমরা কেন ভাবি, ভুলি আর অনুভব করি",
+      bn: "আমরা কেন ভাবি, মনে রাখি আর অনুভব করি",
       en: "How we think, remember and feel",
     },
     description: {

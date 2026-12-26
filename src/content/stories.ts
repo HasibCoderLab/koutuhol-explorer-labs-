@@ -1,32 +1,18 @@
-import type { CategoryId } from "./categories";
-import type { LocalizedText } from "./types";
-
 /**
- * Story / documentary content model.
+ * Story / documentary content access point.
  *
- * No published stories exist yet, so this list is intentionally empty. When
- * real documentaries are ready, add them here (or load MDX files through the
- * same shape) instead of hardcoding content inside page components.
+ * Authored MDX lives in `content/stories/<slug>/{bn,en}.mdx`, registered in
+ * `src/lib/content/registry.ts` and loaded through `src/lib/content/`.
+ * No story is hardcoded inside a page component.
  */
-export interface Reference {
-  title: string;
-  url: string;
-  publisher?: string;
-}
-
-export interface Story {
-  slug: string;
-  category: CategoryId;
-  title: LocalizedText;
-  summary: LocalizedText;
-  publishedAt: string;
-  youtubeId?: string;
-  claimType: "fact" | "hypothesis" | "speculation";
-  references: Reference[];
-}
-
-export const stories: Story[] = [];
-
-export function getPublishedStories(): Story[] {
-  return stories;
-}
+export {
+  getStories as getPublishedStories,
+  getStory,
+  getStorySummaries,
+  getRelatedContent,
+} from "@/lib/content";
+export type {
+  ContentEntry as Story,
+  ContentSummary as StorySummary,
+  ContentReference as Reference,
+} from "@/lib/content";

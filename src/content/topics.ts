@@ -68,7 +68,7 @@ export const topics: Topic[] = [
     format: "topic",
     status: "coming-soon",
     title: {
-      bn: "মরুভূমিতে পাথর নিজে নিজে কেন সরে যায়?",
+      bn: "মরুভূমিতে পাথর নিজে থেকে কেন সরে যায়?",
       en: "Why do rocks seem to move on their own in some deserts?",
     },
   },
@@ -188,7 +188,7 @@ export const topics: Topic[] = [
     format: "topic",
     status: "coming-soon",
     title: {
-      bn: "নিউটনের আপেলের গল্পটা কি পুরোপুরি সত্যি?",
+      bn: "নিউটনের আপেলের গল্পটি কি পুরোপুরি সত্য?",
       en: "Is the story of Newton and the apple entirely true?",
     },
   },

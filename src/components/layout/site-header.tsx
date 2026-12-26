@@ -119,17 +119,19 @@ export function SiteHeader() {
             labels={languageLabels}
           />
 
-          <a
-            href={siteConfig.youtubeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={youtubeAria}
-            className={cn(brandButton({ variant: "outline", size: "sm" }), "hidden md:inline-flex")}
-          >
-            <SiYoutube aria-hidden="true" />
-            <span>{common("youtube")}</span>
-            <LuArrowUpRight aria-hidden="true" className="opacity-70" />
-          </a>
+          {siteConfig.youtubeUrl && (
+            <a
+              href={siteConfig.youtubeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={youtubeAria}
+              className={cn(brandButton({ variant: "outline", size: "sm" }), "hidden md:inline-flex")}
+            >
+              <SiYoutube aria-hidden="true" />
+              <span>{common("youtube")}</span>
+              <LuArrowUpRight aria-hidden="true" className="opacity-70" />
+            </a>
+          )}
 
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger
@@ -217,18 +219,20 @@ export function SiteHeader() {
               </nav>
 
               <div className="space-y-4 border-t border-white/[0.07] p-5">
-                <a
-                  href={siteConfig.youtubeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => setOpen(false)}
-                  aria-label={youtubeAria}
-                  className={cn(brandButton({ variant: "gradient", size: "lg" }), "w-full")}
-                >
-                  <SiYoutube aria-hidden="true" />
-                  <span>{common("youtube")}</span>
-                  <LuArrowUpRight aria-hidden="true" />
-                </a>
+                {siteConfig.youtubeUrl && (
+                  <a
+                    href={siteConfig.youtubeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setOpen(false)}
+                    aria-label={youtubeAria}
+                    className={cn(brandButton({ variant: "gradient", size: "lg" }), "w-full")}
+                  >
+                    <SiYoutube aria-hidden="true" />
+                    <span>{common("youtube")}</span>
+                    <LuArrowUpRight aria-hidden="true" />
+                  </a>
+                )}
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-xs text-muted-foreground">{common("switchLanguage")}</span>
                   <LanguageSwitcher

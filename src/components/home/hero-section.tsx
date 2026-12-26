@@ -27,16 +27,17 @@ export async function HeroSection() {
   return (
     <section
       id="hero"
-      className="relative flex min-h-[100svh] items-center overflow-hidden pt-28 pb-28 sm:pt-32 sm:pb-32"
+      className="relative flex min-h-[100svh] items-center overflow-hidden pt-[42svh] pb-12 lg:pt-28 lg:pb-28 xl:pt-32 xl:pb-32"
     >
-      {/* Legibility scrims: dark on the copy side (desktop) / soft overall (mobile) */}
+      {/* Legibility scrims: soft dark gradient on the copy side (desktop) and
+          a lower fade behind the copy on phones, where the scene sits above. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(5,7,17,0.34),rgba(5,7,17,0.12)_62%,transparent_85%)] lg:hidden"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[64%] bg-[linear-gradient(180deg,transparent_0%,rgba(5,7,17,0.55)_28%,rgba(5,7,17,0.9)_62%,#050711_100%)] lg:hidden"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(5,7,17,0.95)_0%,rgba(5,7,17,0.86)_30%,rgba(5,7,17,0.52)_50%,rgba(5,7,17,0.12)_66%,transparent_80%)] lg:block"
+        className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(5,7,17,0.96)_0%,rgba(5,7,17,0.88)_28%,rgba(5,7,17,0.56)_48%,rgba(5,7,17,0.18)_62%,transparent_76%)] lg:block"
       />
       <div
         aria-hidden="true"
@@ -91,17 +92,19 @@ export async function HeroSection() {
                 className="transition-transform duration-300 group-hover:translate-x-0.5"
               />
             </Link>
-            <a
-              href={siteConfig.youtubeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${t("secondaryCta")} — ${common("youtubeNewTab")}`}
-              className={cn(brandButton({ variant: "outline", size: "lg" }), "w-full backdrop-blur sm:w-auto")}
-            >
-              <SiYoutube aria-hidden="true" />
-              <span>{t("secondaryCta")}</span>
-              <LuArrowUpRight aria-hidden="true" className="opacity-70" />
-            </a>
+            {siteConfig.youtubeUrl && (
+              <a
+                href={siteConfig.youtubeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${t("secondaryCta")} — ${common("youtubeNewTab")}`}
+                className={cn(brandButton({ variant: "outline", size: "lg" }), "w-full backdrop-blur sm:w-auto")}
+              >
+                <SiYoutube aria-hidden="true" />
+                <span>{t("secondaryCta")}</span>
+                <LuArrowUpRight aria-hidden="true" className="opacity-70" />
+              </a>
+            )}
           </div>
 
           <ul

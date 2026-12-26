@@ -2,11 +2,12 @@
 
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { LuClock, LuFileText, LuSearch, LuSearchX, LuX } from "react-icons/lu";
+import { LuFileText, LuSearch, LuSearchX, LuX } from "react-icons/lu";
+import { ContentCard } from "@/components/content/content-card";
 import { Input } from "@/components/ui/input";
-import { blogPosts } from "@/content/blog";
 import { categories, CATEGORY_IDS, type CategoryId } from "@/content/categories";
 import { asLocale } from "@/content/types";
+import type { ContentSummary } from "@/lib/content/types";
 import { brandButton } from "@/lib/button-styles";
 import { cn } from "@/lib/utils";
 
@@ -17,13 +18,13 @@ function normalize(value: string) {
 }
 
 /**
- * Blog search + category filter. `blogPosts` is intentionally empty until real
- * articles exist, so today this shows a functional toolbar and an honest empty
- * state (never placeholder posts). No `useSearchParams`, so the page stays
- * static inside Cache Components.
+ * Blog search + category filter over server-provided MDX summaries.
+ * State is local (no `useSearchParams`), so the page stays static inside Cache
+ * Components. Every card links to its localized MDX article detail page.
  */
-export function BlogBrowser() {
+export function BlogBrowser({ posts }: { posts: ContentSummary[] }) {
   const t = useTranslations("BlogPage");
+  const common = useTranslations("Common");
   const locale = asLocale(useLocale());
 
   const [query, setQuery] = useState("");
@@ -31,20 +32,27 @@ export function BlogBrowser() {
 
   const filtered = useMemo(() => {
     const q = normalize(query);
-    return blogPosts.filter((post) => {
+    return posts.filter((post) => {
       if (category !== "all" && post.category !== category) return false;
       if (!q) return true;
-      const cat = categories.find((item) => item.id === post.category);
       return normalize(
-        [post.title.bn, post.title.en, post.excerpt.bn, post.excerpt.en, cat?.name.bn ?? "", cat?.name.en ?? ""].join(" "),
+        [post.title, post.excerpt ?? "", post.categoryName, categories.find((c) => c.id === post.category)?.name[locale] ?? ""].join(" "),
       ).includes(q);
     });
-  }, [query, category]);
+  }, [posts, query, category, locale]);
 
   const hasFilters = query.trim().length > 0 || category !== "all";
   const clearAll = () => {
     setQuery("");
     setCategory("all");
+  };
+
+  const labels = {
+    sample: common("sample"),
+    read: common("readArticle"),
+    minutes: (count: number) => common("minutes", { count }),
+    claimTier: common("claimTier"),
+    publishedOn: common("publishedOn"),
   };
 
   return (
@@ -122,39 +130,11 @@ export function BlogBrowser() {
 
       {filtered.length > 0 ? (
         <ul className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((post) => {
-            const cat = categories.find((item) => item.id === post.category);
-            return (
-              <li key={post.slug} className="h-full">
-                <article className="flex h-full flex-col rounded-3xl border border-white/[0.08] bg-[#0B1024]/75 p-6">
-                  {cat && (
-                    <p className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.12em] text-brand-cyan/90 uppercase">
-                      <span aria-hidden="true" className="size-1.5 rounded-full" style={{ backgroundColor: cat.art.to }} />
-                      {cat.name[locale]}
-                    </p>
-                  )}
-                  <h3 className="font-heading mt-3 text-xl leading-snug font-bold text-balance text-foreground">
-                    {post.title[locale]}
-                  </h3>
-                  <p className="mt-3 text-sm leading-7 text-muted-foreground">{post.excerpt[locale]}</p>
-                  <div className="mt-auto flex items-center gap-4 pt-5 text-xs text-muted-foreground/80">
-                    <span>
-                      {new Intl.DateTimeFormat(locale === "bn" ? "bn-BD" : "en-US", {
-                        dateStyle: "medium",
-                        timeZone: "UTC",
-                      }).format(new Date(post.publishedAt))}
-                    </span>
-                    {post.readingMinutes ? (
-                      <span className="inline-flex items-center gap-1.5">
-                        <LuClock aria-hidden="true" className="size-3.5" />
-                        {post.readingMinutes}
-                      </span>
-                    ) : null}
-                  </div>
-                </article>
-              </li>
-            );
-          })}
+          {filtered.map((post) => (
+            <li key={post.slug} className="h-full">
+              <ContentCard entry={post} labels={labels} locale={locale} />
+            </li>
+          ))}
         </ul>
       ) : (
         <div className="mt-8 flex flex-col items-center rounded-[2rem] border border-dashed border-white/12 bg-[#0B1024]/50 px-6 py-16 text-center sm:py-20">

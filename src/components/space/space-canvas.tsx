@@ -3,12 +3,12 @@
 import { Suspense, useEffect } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { AsteroidBelt } from "./asteroid-belt";
 import { Asteroids } from "./asteroids";
 import { CameraRig } from "./camera-rig";
-import { Comets } from "./comets";
 import { CosmicParticles } from "./cosmic-particles";
 import { SolarSystem } from "./solar-system";
-import { CAMERA_Z, FOV_DEG } from "./space-math";
+import { FOV_DEG } from "./solar-config";
 
 /** Fires once the Suspense boundary (textures included) has resolved. */
 function SceneReady({ onReady }: { onReady: () => void }) {
@@ -48,7 +48,7 @@ export function SpaceCanvas({ low, paused, onReady, onContextLost }: SpaceCanvas
     <Canvas
       frameloop={paused ? "never" : "always"}
       dpr={low ? [1, 1.25] : [1, 1.75]}
-      camera={{ position: [0, 0, CAMERA_Z], fov: FOV_DEG, near: 0.1, far: 240 }}
+      camera={{ position: [0, 6.84, 18.79], fov: FOV_DEG, near: 0.1, far: 400 }}
       gl={{
         antialias: !low,
         alpha: true,
@@ -57,7 +57,7 @@ export function SpaceCanvas({ low, paused, onReady, onContextLost }: SpaceCanvas
       }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
-        gl.toneMappingExposure = 1.06;
+        gl.toneMappingExposure = 1.08;
         gl.setClearColor(0x050711, 0);
       }}
       style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
@@ -66,9 +66,9 @@ export function SpaceCanvas({ low, paused, onReady, onContextLost }: SpaceCanvas
       <ContextWatcher onLost={onContextLost} />
       <Suspense fallback={null}>
         <SolarSystem low={low} />
-        <CosmicParticles low={low} />
+        <AsteroidBelt low={low} />
         <Asteroids low={low} />
-        <Comets low={low} />
+        <CosmicParticles low={low} />
         <SceneReady onReady={onReady} />
       </Suspense>
     </Canvas>

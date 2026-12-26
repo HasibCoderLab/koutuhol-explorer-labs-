@@ -55,42 +55,46 @@ honest message ("Message delivery is not configured yet…"). Nothing pretends t
 
 #### YouTube link — one place only
 
-The channel URL currently points to the confirmed placeholder channel. It is stored in
-`src/content/site.ts` (env `NEXT_PUBLIC_YOUTUBE_URL`, fallback inside that file). Change
-it there (or in the env) and every button updates. No other social link is shown; add
-real URLs to `siteConfig.socialLinks` only when they exist.
+The channel URL is stored in one place (`NEXT_PUBLIC_YOUTUBE_URL`, read by `src/content/site.ts`). Leave it empty until the real Koutuhol Explorer Labs channel exists: while it is empty, YouTube buttons and the JSON-LD `sameAs` field stay hidden. No other social link is shown; add real URLs to `siteConfig.socialLinks` only when they exist.
 
 ---
 
 ## Project structure
 
 ```
+content/stories/<slug>/{bn,en}.mdx   Story MDX (frontmatter + body)
+content/blog/<slug>/{bn,en}.mdx      Blog MDX (frontmatter + body)
 messages/{bn,en}.json        All UI copy (nav, sections, forms, metadata, errors)
 public/brand/                Logo mark / lockup crops + OG image (YT-Logo-Same.png)
 public/textures/             2K planet textures (Solar System Scope, CC BY 4.0) + CREDITS.txt
 public/space/starfield.svg   Static CSS fallback star layer
 src/app/[locale]/            Localized pages (bn, en)
   page.tsx                   Home (hero + 5 sections)
-  explore/ categories/ categories/[slug]/ blog/ about/ research-policy/ contact/
-  not-found.tsx  error.tsx  [...rest]/page.tsx
+  explore/ categories/ categories/[slug]/ blog/ blog/[slug]/ stories/[slug]/
+  about/ research-policy/ contact/ not-found.tsx  error.tsx  [...rest]/page.tsx
 src/app/api/messages/route.ts  POST endpoint for question + contact forms
-src/app/sitemap.ts robots.ts   SEO routes
+src/app/sitemap.ts robots.ts   SEO routes (sitemap includes MDX story/blog URLs)
 src/components/home/         Home sections (hero, documentaries, shorts, categories, research, question)
+src/components/content/      ContentCard, article header, sample notice, references, related
+src/components/ads/          Empty, reserved ad slot components (invisible by default)
 src/components/space/        Client-only 3D scene (canvas, sun, planets, particles, asteroids, comets)
 src/components/forms/        QuestionForm, ContactForm + shared status parts
 src/components/ui/           shadcn/ui primitives (Base UI, icons from react-icons)
-src/content/                 Typed content data (categories, topics, research tiers, blog, stories, site)
+src/content/                 Typed content data (categories, topics, research tiers, site)
+src/lib/content/             MDX registry, types, lookup helpers, labels
 src/i18n/                    next-intl routing / navigation / request config
-src/lib/                     Metadata helper, Zod schemas, fetch wrapper, CTA styles, cached time
+src/lib/                     Metadata helper, JSON-LD builder, Zod schemas, fetch wrapper, CTA styles, cached time
 src/proxy.ts                 next-intl middleware
 ```
 
 ### Routes
 
 - `/bn`, `/en` — home page
-- `/explore` — published content (honestly empty for now) + searchable/filterable upcoming topics
+- `/explore` — sample stories + searchable/filterable upcoming topics
 - `/categories`, `/categories/[slug]` — all eight categories and per-category pages (statically generated for every slug × locale)
-- `/blog` — functional search/filter + honest empty state until real articles exist
+- `/blog` — searchable/filterable blog listing
+- `/blog/[slug]` — blog article detail page (MDX)
+- `/stories/[slug]` — story detail page (MDX, video slot, claim tier, references, related)
 - `/about`, `/research-policy`, `/contact` — story/values/palette, three research tiers + process, contact form
 - Unknown paths inside a locale render the localized 404.
 
@@ -107,11 +111,14 @@ All content lives in typed modules under `src/content/`:
   The home "Latest Documentaries" and "Shorts" sections and the category/explore lists read
   from here. No invented video IDs, view counts, dates or links are stored — do not add
   them until the videos are actually published.
-- **Published stories** (`stories.ts`): currently empty on purpose. Add real
-  documentaries/Shorts here (with `claimType` and `references`, as the type requires) when
-  they exist; the Explore page already switches to a published grid when the list is non-empty.
-- **Blog** (`blog.ts`): `blogPosts` is empty and the page shows a real empty state; search and
-  category filters become useful as soon as real posts are added.
+- **Stories & blog (MDX)**: long-form content lives under `content/stories/<slug>/{bn,en}.mdx` and
+  `content/blog/<slug>/{bn,en}.mdx`. Each file exports `frontmatter` (slug, kind, locale,
+  category, title, summary/excerpt, claimType, sample, references, optional youtubeId,
+  featuredImage, publishedAt, readingMinutes) plus the MDX body. Add both locale files and
+  register them in `src/lib/content/registry.ts`; listings, detail pages, related content,
+  sitemap and metadata pick them up automatically. `src/lib/content/` holds the types and
+  lookup helpers. The only published entries right now are one clearly marked sample story
+  and one sample blog post (`sample: true`, shown with a “Sample” badge and notice).
 - **Research tiers** (`research.ts`): Established Fact / Hypothesis / Speculation with
   bilingual labels, descriptions and accent colours.
 - **Site config** (`site.ts`): brand names, tagline, URLs, future social links, texture credit.
@@ -188,7 +195,9 @@ React Compiler's `immutability`/`refs` rules only for the imperative three.js mo
 - Client-side filter UIs avoid `useSearchParams` on purpose so pages remain static. If you add
   it, wrap the component in `<Suspense>`.
 - `[...rest]` catch-all delegates unknown paths inside a locale to the localized 404.
-- MDX is configured (`@next/mdx`, `remark-gfm`, `remark-frontmatter`) for future long-form content.
+- Long-form MDX content is loaded through `src/lib/content/registry.ts` (static imports, no
+  runtime filesystem access) and rendered with the styled components in `src/mdx-components.tsx`.
+  Story/blog detail pages emit Article JSON-LD; the layout emits Organization + WebSite JSON-LD.
 - Vercel Analytics and Speed Insights are included in the root layout.
 
 ---

@@ -79,7 +79,7 @@ export function Sun({ position, radius, low }: SunProps) {
       u_inner: { value: new THREE.Color("#fff3d4") },
       u_outer: { value: new THREE.Color("#ff8c1f") },
       u_core: { value: 1 / CORONA_EXTENT },
-      u_opacity: { value: 0.9 },
+      u_opacity: { value: 0.82 },
     }),
     [],
   );
@@ -110,7 +110,7 @@ export function Sun({ position, radius, low }: SunProps) {
     <group position={position}>
       <mesh ref={sphereRef}>
         <sphereGeometry args={[radius, low ? 32 : 64, low ? 24 : 48]} />
-        <meshBasicMaterial map={map} color="#ffffff" />
+        <meshBasicMaterial map={map} color="#fff6e0" toneMapped={false} />
       </mesh>
 
       {/* Soft rim shell to give the disc a glowing edge */}

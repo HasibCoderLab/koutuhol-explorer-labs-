@@ -1,143 +1,171 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import { useFrame, useThree } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { mulberry32, viewHalfHeight, viewHalfWidth } from "./space-math";
+import { earthWorld } from "./earth-tracker";
+import { EARTH_SPEC, NEAR_EARTH } from "./solar-config";
+import { mulberry32 } from "./space-math";
 
 /**
- * Instanced low-poly asteroids that drift toward the camera along the outer
- * left/right edges of the viewport.
- *
- * Each rock keeps a constant screen-space lane (`side * nx`, where nx > 1
- * means "outside the horizontal edge"), so no matter its depth it stays at the
- * margin and can never cross the hero copy column. They get bigger and slip
- * past the camera, then respawn far away with fresh random values.
+ * Near-Earth asteroids: instanced irregular rocks that travel with Earth and
+ * pass close beside it. Motion is expressed in Earth-local coordinates (in
+ * Earth radii), so the whole field follows Earth along its orbit. Every rock
+ * keeps a lateral impact parameter larger than Earth's radius plus the rock's
+ * own size, so it can never hit Earth.
  */
-
-const COUNT_WIDE = 86;
-const COUNT_LOW = 34;
 
 const ROCK_COLORS = ["#8a8178", "#6e655d", "#9b9288", "#5d5852", "#7c746b", "#a39a8f"];
 
-interface AsteroidSeed {
-  side: 1 | -1;
-  /** Horizontal lane: 1.0 = exactly at the screen edge, larger = further out. */
-  nx: number;
-  /** Vertical position as a fraction of the half viewport height at that depth. */
-  y: number;
-  z: number;
+interface Rock {
+  dir: THREE.Vector3;
+  lateral: THREE.Vector3;
+  /** Distance along `dir` in Earth radii. */
+  s: number;
   speed: number;
-  scale: number;
-  stretchX: number;
-  stretchY: number;
-  stretchZ: number;
-  rx: number;
-  ry: number;
-  rz: number;
-  spinX: number;
-  spinY: number;
-  spinZ: number;
-  driftY: number;
+  /** Base radius in Earth radii. */
+  baseR: number;
+  stretch: THREE.Vector3;
+  rot: THREE.Vector3;
+  spin: THREE.Vector3;
 }
 
-function makeSeed(rand: () => number, zStart: number, zSpan: number): AsteroidSeed {
+function makeRock(rand: () => number, initial: boolean): Rock {
+  const angle = rand() * Math.PI * 2;
+  const dir = new THREE.Vector3(
+    Math.cos(angle),
+    Math.sin(angle) * 0.85,
+    (rand() - 0.5) * 0.75,
+  ).normalize();
+
+  const helper = new THREE.Vector3(rand() - 0.5, rand() - 0.5, 0.35).cross(dir);
+  if (helper.lengthSq() < 1e-6) helper.set(0, 1, 0);
+  helper.normalize();
+
+  const baseR = NEAR_EARTH.rockMin + Math.pow(rand(), 1.4) * (NEAR_EARTH.rockMax - NEAR_EARTH.rockMin);
+  const stretch = new THREE.Vector3(
+    0.76 + rand() * 0.56,
+    0.72 + rand() * 0.58,
+    0.78 + rand() * 0.52,
+  );
+  const rockMaxR = baseR * Math.max(stretch.x, stretch.y, stretch.z);
+
+  // Closest approach to Earth centre: Earth radius + rock radius + clear gap.
+  const impact = 1.05 + rockMaxR + 0.35 + rand() * 1.3;
+  const lateral = helper.multiplyScalar(impact);
+
   return {
-    side: rand() < 0.5 ? -1 : 1,
-    nx: 1.02 + rand() * 0.46,
-    y: (rand() * 2 - 1) * 0.94,
-    z: zStart - rand() * zSpan,
-    speed: 2.2 + rand() * 3.9,
-    scale: 0.12 + Math.pow(rand(), 2.1) * 0.36,
-    stretchX: 0.78 + rand() * 0.5,
-    stretchY: 0.7 + rand() * 0.55,
-    stretchZ: 0.8 + rand() * 0.45,
-    rx: rand() * Math.PI * 2,
-    ry: rand() * Math.PI * 2,
-    rz: rand() * Math.PI * 2,
-    spinX: (rand() - 0.5) * 1.7,
-    spinY: (rand() - 0.5) * 1.7,
-    spinZ: (rand() - 0.5) * 1.3,
-    driftY: (rand() - 0.5) * 0.1,
+    dir,
+    lateral,
+    s: initial ? (rand() * 2 - 1) * NEAR_EARTH.passHalf : -NEAR_EARTH.passHalf,
+    speed: NEAR_EARTH.speedMin + rand() * (NEAR_EARTH.speedMax - NEAR_EARTH.speedMin),
+    baseR,
+    stretch,
+    rot: new THREE.Vector3(rand() * Math.PI * 2, rand() * Math.PI * 2, rand() * Math.PI * 2),
+    spin: new THREE.Vector3(
+      (rand() - 0.5) * 3.0,
+      (rand() - 0.5) * 3.0,
+      (rand() - 0.5) * 2.4,
+    ),
   };
+}
+
+export function createRockGeometry(detail: number) {
+  const geo = new THREE.IcosahedronGeometry(1, detail);
+  const pos = geo.attributes.position as THREE.BufferAttribute;
+  const v = new THREE.Vector3();
+
+  const hash = (x: number, y: number, z: number) => {
+    const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453;
+    return s - Math.floor(s);
+  };
+
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    const h = hash(Math.round(v.x * 1000), Math.round(v.y * 1000), Math.round(v.z * 1000));
+    const h2 = hash(Math.round(v.y * 1000), Math.round(v.z * 1000), Math.round(v.x * 1000));
+    const lump = 0.7 + h * 0.44 + (h2 - 0.5) * 0.24;
+    v.normalize().multiplyScalar(lump);
+    pos.setXYZ(i, v.x, v.y, v.z);
+  }
+
+  pos.needsUpdate = true;
+  geo.computeVertexNormals();
+  geo.computeBoundingSphere();
+  return geo;
 }
 
 export function Asteroids({ low }: { low: boolean }) {
-  const count = low ? COUNT_LOW : COUNT_WIDE;
+  const count = low ? NEAR_EARTH.countLow : NEAR_EARTH.countWide;
   const meshRef = useRef<THREE.InstancedMesh>(null);
-  const aspect = useThree((state) => state.size.width / Math.max(state.size.height, 1));
-  const aspectRef = useRef(aspect);
-  aspectRef.current = aspect;
 
-  const seeds = useMemo(() => {
+  const geometry = useMemo(() => createRockGeometry(low ? 0 : 1), [low]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+
+  const rocks = useMemo(() => {
     const rand = mulberry32(31415926);
-    return Array.from({ length: count }, () => makeSeed(rand, -8, 58));
+    return Array.from({ length: count }, () => makeRock(rand, true));
   }, [count]);
 
-  const live = useRef({ rand: mulberry32(27182818), initialised: false });
+  const liveRand = useRef(mulberry32(27182818));
   const dummy = useMemo(() => new THREE.Object3D(), []);
+  const scratch = useMemo(() => new THREE.Vector3(), []);
   const color = useMemo(() => new THREE.Color(), []);
 
-  // Set per-instance colours once the mesh exists.
   useEffect(() => {
     const mesh = meshRef.current;
     if (!mesh) return;
     for (let i = 0; i < count; i++) {
-      const hex = ROCK_COLORS[Math.floor(live.current.rand() * ROCK_COLORS.length)];
-      color.set(hex).multiplyScalar(0.82 + live.current.rand() * 0.28);
+      const hex = ROCK_COLORS[Math.floor(liveRand.current() * ROCK_COLORS.length)];
+      color.set(hex).multiplyScalar(0.82 + liveRand.current() * 0.28);
       mesh.setColorAt(i, color);
     }
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   }, [count, color]);
 
-  const writeMatrix = (i: number, seed: AsteroidSeed) => {
-    const halfW = viewHalfWidth(seed.z, aspectRef.current);
-    const halfH = viewHalfHeight(seed.z);
-    dummy.position.set(seed.side * seed.nx * halfW, seed.y * halfH, seed.z);
-    dummy.rotation.set(seed.rx, seed.ry, seed.rz);
-    dummy.scale.set(
-      seed.scale * seed.stretchX,
-      seed.scale * seed.stretchY,
-      seed.scale * seed.stretchZ,
-    );
-    dummy.updateMatrix();
-    meshRef.current?.setMatrixAt(i, dummy.matrix);
-  };
-
-  // Initial placement (also guards against a stale first frame).
-  useEffect(() => {
-    if (live.current.initialised || !meshRef.current) return;
-    live.current.initialised = true;
-    for (let i = 0; i < count; i++) writeMatrix(i, seeds[i]);
-    meshRef.current.instanceMatrix.needsUpdate = true;
-  });
-
-  useFrame((state, delta) => {
+  useFrame((_, delta) => {
     const mesh = meshRef.current;
     if (!mesh) return;
 
+    if (!earthWorld.ready) {
+      mesh.visible = false;
+      return;
+    }
+    mesh.visible = true;
+
     const dt = Math.min(delta, 0.05);
-    const cameraZ = state.camera.position.z;
-    const resetAt = cameraZ - 2.4;
-    const rand = live.current.rand;
+    const R = earthWorld.radius || EARTH_SPEC.bodyRadius;
+    const origin = earthWorld.position;
+    const rand = liveRand.current;
 
     for (let i = 0; i < count; i++) {
-      const seed = seeds[i];
-      seed.z += seed.speed * dt;
-      seed.y += seed.driftY * dt;
-      seed.rx += seed.spinX * dt;
-      seed.ry += seed.spinY * dt;
-      seed.rz += seed.spinZ * dt;
+      const rock = rocks[i];
 
-      if (seed.z > resetAt) {
-        // Respawn far behind the camera's forward axis, at the outer margin.
-        const fresh = makeSeed(rand, -52, 16);
-        // Keep vertical lanes inside the viewport on respawn.
-        fresh.y = (rand() * 2 - 1) * 0.94;
-        Object.assign(seed, fresh);
+      rock.s += rock.speed * dt;
+      rock.rot.x += rock.spin.x * dt;
+      rock.rot.y += rock.spin.y * dt;
+      rock.rot.z += rock.spin.z * dt;
+
+      if (rock.s > NEAR_EARTH.passHalf) {
+        const fresh = makeRock(rand, false);
+        fresh.s = -NEAR_EARTH.passHalf;
+        Object.assign(rock, fresh);
       }
 
-      writeMatrix(i, seed);
+      scratch
+        .copy(rock.dir)
+        .multiplyScalar(rock.s)
+        .add(rock.lateral)
+        .multiplyScalar(R)
+        .add(origin);
+
+      dummy.position.copy(scratch);
+      const scale = rock.baseR * R;
+      dummy.rotation.set(rock.rot.x, rock.rot.y, rock.rot.z);
+      dummy.scale.set(rock.stretch.x * scale, rock.stretch.y * scale, rock.stretch.z * scale);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
     }
 
     mesh.instanceMatrix.needsUpdate = true;
@@ -146,17 +174,11 @@ export function Asteroids({ low }: { low: boolean }) {
   return (
     <instancedMesh
       ref={meshRef}
-      args={[undefined, undefined, count]}
+      args={[geometry, undefined, count]}
       frustumCulled={false}
       renderOrder={2}
     >
-      <icosahedronGeometry args={[1, low ? 0 : 0]} />
-      <meshStandardMaterial
-        color="#ffffff"
-        roughness={0.97}
-        metalness={0.04}
-        flatShading
-      />
+      <meshStandardMaterial color="#ffffff" roughness={0.97} metalness={0.04} flatShading />
     </instancedMesh>
   );
 }

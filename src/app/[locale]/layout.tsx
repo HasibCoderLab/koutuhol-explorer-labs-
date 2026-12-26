@@ -127,7 +127,7 @@ export default async function LocaleLayout({
           width: 1237,
           height: 1237,
         },
-        sameAs: [siteConfig.youtubeUrl],
+        ...(siteConfig.youtubeUrl ? { sameAs: [siteConfig.youtubeUrl] } : {}),
       },
       {
         "@type": "WebSite",

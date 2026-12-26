@@ -28,7 +28,15 @@
     "languageEnglish": "English",
     "viewCategory": "View category",
     "externalLink": "Opens in a new tab",
-    "exploreAll": "See all content"
+    "exploreAll": "See all content",
+    "sample": "Sample",
+    "readArticle": "Read",
+    "minutes": "{count} min read",
+    "references": "References",
+    "noReferences": "No external references are included in this sample. Verified sources will appear here in published pieces.",
+    "related": "Related content",
+    "claimTier": "Claim tier",
+    "publishedOn": "Published"
   },
   "Nav": {
     "primary": "Primary navigation",
@@ -78,7 +86,7 @@
       "title": "What are we",
       "titleAccent": "curious about?",
       "description": "From the human mind to deep space — eight subjects where our curiosity never ends.",
-      "firstTopic": "First topic",
+      "firstTopic": "First question",
       "allCategories": "View all categories"
     },
     "Research": {
@@ -171,6 +179,8 @@
     "description": "Our documentaries, Shorts and upcoming topics — find everything in one place.",
     "publishedTitle": "Published content",
     "publishedEmpty": "No documentaries or Shorts have been published yet. The first videos will appear here as soon as they are out.",
+    "sampleStoriesTitle": "Sample story",
+    "sampleStoriesDescription": "Read the sample below to see the story page layout. It is not a published documentary.",
     "upcomingTitle": "Coming soon",
     "upcomingDescription": "These are the topics we are working on — all of them are coming soon.",
     "searchLabel": "Search topics",
@@ -211,15 +221,27 @@
     "metaTitle": "Blog",
     "eyebrow": "Writing on science and ideas",
     "title": "Blog",
-    "titleAccent": "coming soon",
+    "titleAccent": "articles",
     "description": "For when you want to go deeper than the documentaries — our writing on science, history and ideas.",
     "searchLabel": "Search articles",
     "searchPlaceholder": "Search by title or topic…",
     "filterLabel": "Filter by category",
     "all": "All",
-    "emptyTitle": "The first articles are coming soon",
-    "emptyDescription": "No blog articles have been published yet. The first pieces will appear here as soon as they are out.",
+    "emptyTitle": "No articles found",
+    "emptyDescription": "Try a different keyword or category.",
     "clearFilters": "Clear filters"
+  },
+  "StoryDetail": {
+    "back": "Back to Explore",
+    "eyebrow": "Discovery story",
+    "videoPending": "No video is attached to this sample story.",
+    "sampleDisclaimer": "Sample: for layout demonstration only. No video, statistics or external references here.",
+    "referencesNote": "Every scientific claim is paired with verified sources."
+  },
+  "BlogDetail": {
+    "back": "Back to Blog",
+    "eyebrow": "Blog article",
+    "sampleDisclaimer": "Sample: for blog layout demonstration only. No external references or images have been added here."
   },
   "AboutPage": {
     "metaTitle": "About",
