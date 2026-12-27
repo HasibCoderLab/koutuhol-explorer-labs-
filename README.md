@@ -16,7 +16,7 @@ Resend, and a client-only 3D space scene built with `three`, `@react-three/fiber
 
 ## Getting started
 
-Requirements: Node.js 20.9+ and pnpm.
+Requirements: Node.js 20.9+ and pnpm. (`pnpm test` uses Node's native TypeScript type stripping and needs Node.js 22.18+.)
 
 ```bash
 pnpm install
@@ -34,6 +34,7 @@ Open <http://localhost:3000> — it redirects to `/bn` (or `/en` by browser lang
 | `pnpm build`     | Production build                              |
 | `pnpm start`     | Serve the production build                    |
 | `pnpm lint`      | ESLint (`eslint-config-next`)                 |
+| `pnpm test`      | Validation/security unit tests (`node:test`)  |
 | `pnpm typecheck` | TypeScript with `--noEmit`                    |
 
 ### Environment variables
@@ -44,14 +45,16 @@ Copy `.env.example` to `.env.local` and fill in what you need:
 | ----------------------------- | ----------------------------------------------------------------------- |
 | `NEXT_PUBLIC_SITE_URL`        | Canonical origin for metadata, Open Graph, sitemap and robots.          |
 | `NEXT_PUBLIC_YOUTUBE_URL`     | The YouTube channel link (header, hero, footer, JSON-LD).               |
-| `RESEND_API_KEY`              | Resend API key for the question and contact forms.                      |
-| `RESEND_FROM_EMAIL`           | Verified sender address (empty → Resend onboarding sender).             |
-| `CONTACT_TO_EMAIL`            | Inbox receiving question + contact submissions.                         |
+| `RESEND_API_KEY`              | Resend API key for the question and contact forms (required).           |
+| `RESEND_FROM`                 | Verified sender address on a Resend domain (required; no fallback).     |
+| `CONTACT_TO_EMAIL`            | Inbox receiving question + contact submissions (required).             |
 | `NEXT_PUBLIC_ADS_ENABLED`     | Reserved: ads stay off and render nothing unless `"true"` + real ad content. |
 
-Without the three Resend values the forms stay fully validated on the client, and the
-API returns `503 { code: "not_configured" }`, which the UI shows as a localized,
-honest message ("Message delivery is not configured yet…"). Nothing pretends to send.
+All three Resend values are required; sender and recipient are read only from
+`RESEND_FROM` and `CONTACT_TO_EMAIL` (there is no hardcoded fallback sender).
+Without them the forms stay fully validated on the client, and the API returns
+`503 { code: "not_configured" }`, which the UI shows as a localized, honest message
+("Message delivery is not configured yet…"). Nothing pretends to send.
 
 #### YouTube link — one place only
 
@@ -170,16 +173,39 @@ React Compiler's `immutability`/`refs` rules only for the imperative three.js mo
 
 ## Forms & validation
 
-- Shared Zod schemas in `src/lib/validation.ts` (discriminated by `kind: "question" | "contact"`).
-  The same factories power client-side validation (localized error messages from
-  `Forms.errors.*`) and server-side validation in `src/app/api/messages/route.ts`.
-- `QuestionForm` (home `#ask` on the home page), `ContactForm` (contact page): React Hook Form +
-  `zodResolver`, Base UI Select via `Controller`, a hidden `website` honeypot, inline errors,
-  `aria-live` success panel and a `sonner` toast.
-- API behavior: `400 invalid`, `503 not_configured` (missing env), `502 send_failed`, `200 ok`.
-  Honeypot hits get a silent `200`. `GET` returns `405`.
-- Update `.env.local` to actually receive mail; tests can POST to `/api/messages` with JSON
-  such as `{ "kind": "question", "name": "...", "email": "...", "category": "what-if", "question": "..." }`.
+- Validation: each form has ONE strict Zod schema in `src/lib/validation.ts`
+  (discriminated by `kind: "question" | "contact"`). The same factories power
+  client-side validation (localized messages from `Forms.errors.*`) and server-side
+  validation in `src/app/api/messages/route.ts`. Input is trimmed, min/max lengths
+  are enforced, email is strict, categories use the allowlist, unknown fields and
+  control characters are rejected, and the server always re-validates.
+- Forms: `QuestionForm` (home `#ask`) and `ContactForm` (contact page) use React Hook
+  Form + `zodResolver`, Base UI Select via `Controller`, a hidden `website` honeypot,
+  inline errors, an in-flight double-submit guard, a `submissionId` idempotency key,
+  `aria-live` success panel, `sonner` toast and a localized privacy note under the form.
+- API security: `POST` only (`405` otherwise), same-origin `Origin` check (`403`),
+  JSON content type (`415`), 16 KB body limit (`413`), strict schema validation (`400`),
+  honeypot (silent `200`), minimum 3-second fill-time check (`429 too_fast` with
+  `Retry-After`), per-IP rate limit (5 requests / 10 min, `429 rate_limited` with
+  `Retry-After`), and a double-submit guard: client in-flight lock, in-memory
+  `submissionId` claim (repeat gets silent `200` with no second email), and Resend's
+  `Idempotency-Key` (same submission id + payload is deduplicated by Resend for 24 h,
+  which also covers retries landing on another serverless instance). In-memory rate
+  limiting/duplicate tracking is best-effort and **not reliable on Vercel**
+  (serverless instances/cold starts); configure Vercel Firewall or a shared store
+  such as Upstash Redis for production-grade rate limiting (do not add a package
+  without approval).
+- Email: sender/recipient come only from `RESEND_FROM` / `CONTACT_TO_EMAIL`;
+  visitor email is used only as `replyTo`; no auto-reply; all user content is escaped
+  in the HTML body; headers are sanitized; Resend errors return a friendly localized
+  message without internal details and logs never include visitor data.
+- API behavior: `400 invalid`, `403 forbidden`, `413 too_large`, `415 invalid`,
+  `429 rate_limited`, `429 too_fast`, `503 not_configured` (missing env),
+  `502 send_failed`, `200 ok`.
+- Update `.env.local` to actually receive mail; you can POST JSON such as
+  `{ "kind": "question", "name": "...", "email": "...", "category": "what-if", "question": "...", "website": "", "formStartedAt": 1700000000000, "submissionId": "manual-test-12345" }`
+  with a matching `Origin` header and `Content-Type: application/json`.
+  `formStartedAt` is the client timestamp in ms and must be at least 3 seconds old.
 
 ---
 

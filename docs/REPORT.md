@@ -40,7 +40,7 @@
 ## ৪. আপনার কাছ থেকে যা দরকার
 
 - আসল YouTube চ্যানেলের URL → `.env`-এ `NEXT_PUBLIC_YOUTUBE_URL` (খালি থাকলে বাটন লুকিয়ে থাকে)।
-- Resend-এর মান → `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `CONTACT_TO_EMAIL`।
+- Resend-এর মান → `RESEND_API_KEY`, `RESEND_FROM`, `CONTACT_TO_EMAIL`।
 - আসল স্টোরি ও ব্লগ কনটেন্ট → স্যাম্পল বদলাতে `content/stories/` ও `content/blog/`-এ MDX ফাইল যোগ করতে হবে।
 - "প্রথম ইলিশ" কোথায় দেখেছেন তার তথ্য।
 

@@ -10,6 +10,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { Toaster } from "@/components/ui/sonner";
 import { siteConfig } from "@/content/site";
 import { routing } from "@/i18n/routing";
+import { serializeJsonLd } from "@/lib/json-ld";
 import "../globals.css";
 
 const hindSiliguri = Hind_Siliguri({
@@ -183,7 +184,7 @@ export default async function LocaleLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+            __html: serializeJsonLd(jsonLd),
           }}
         />
       </body>

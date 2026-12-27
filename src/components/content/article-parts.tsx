@@ -4,6 +4,7 @@ import type { ContentReference, ContentSummary } from "@/lib/content/types";
 import { asLocale } from "@/content/types";
 import { Reveal } from "@/components/motion/reveal";
 import { SectionHeading } from "@/components/site/section-heading";
+import { isSafeHttpUrl } from "@/lib/url";
 
 export function SampleNotice({ message }: { message: string }) {
   return (
@@ -69,23 +70,30 @@ export function ReferencesSection({
 
       {references.length > 0 ? (
         <ul className="mt-5 space-y-3">
-          {references.map((reference) => (
-            <li key={reference.url}>
-              <a
-                href={reference.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-start gap-2 text-[14.5px] leading-7 text-brand-cyan/90 underline-offset-4 transition-colors hover:text-brand-cyan hover:underline"
-              >
-                <LuLink2 aria-hidden="true" className="mt-1.5 size-4 shrink-0" />
-                <span>
-                  {reference.title}
-                  {reference.publisher ? ` — ${reference.publisher}` : ""}
-                </span>
-                <LuArrowUpRight aria-hidden="true" className="mt-1 size-4 shrink-0 opacity-70" />
-              </a>
-            </li>
-          ))}
+          {references.map((reference) => {
+            const label = `${reference.title}${reference.publisher ? ` — ${reference.publisher}` : ""}`;
+            return (
+              <li key={reference.url}>
+                {isSafeHttpUrl(reference.url) ? (
+                  <a
+                    href={reference.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-start gap-2 text-[14.5px] leading-7 text-brand-cyan/90 underline-offset-4 transition-colors hover:text-brand-cyan hover:underline"
+                  >
+                    <LuLink2 aria-hidden="true" className="mt-1.5 size-4 shrink-0" />
+                    <span>{label}</span>
+                    <LuArrowUpRight aria-hidden="true" className="mt-1 size-4 shrink-0 opacity-70" />
+                  </a>
+                ) : (
+                  <span className="inline-flex items-start gap-2 text-[14.5px] leading-7 text-muted-foreground">
+                    <LuLink2 aria-hidden="true" className="mt-1.5 size-4 shrink-0" />
+                    <span>{label}</span>
+                  </span>
+                )}
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <p className="mt-4 rounded-2xl border border-dashed border-white/12 bg-white/[0.02] p-5 text-[14px] leading-7 text-muted-foreground">

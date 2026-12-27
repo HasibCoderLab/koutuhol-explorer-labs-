@@ -1,4 +1,8 @@
+import { isSafeHttpUrl } from "@/lib/url";
+
 const FALLBACK_SITE_URL = "http://localhost:3000";
+const rawYoutubeUrl = process.env.NEXT_PUBLIC_YOUTUBE_URL?.trim() || "";
+const youtubeUrl = isSafeHttpUrl(rawYoutubeUrl) ? rawYoutubeUrl : "";
 
 /**
  * Central site configuration.
@@ -16,7 +20,7 @@ export const siteConfig = {
   },
   tagline: "Question. Explore. Discover.",
   url: (process.env.NEXT_PUBLIC_SITE_URL || FALLBACK_SITE_URL).replace(/\/$/, ""),
-  youtubeUrl: process.env.NEXT_PUBLIC_YOUTUBE_URL?.trim() || "",
+  youtubeUrl,
   // Only include real, confirmed profiles here. Empty list = nothing rendered.
   socialLinks: [] as Array<{ label: string; href: string }>,
   textures: {

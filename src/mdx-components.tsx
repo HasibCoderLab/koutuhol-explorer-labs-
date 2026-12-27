@@ -1,4 +1,5 @@
 import type { MDXComponents } from "mdx/types";
+import { isExternalHttpHref, isSafeHref } from "@/lib/url";
 
 /**
  * Components used when an MDX file is rendered through @next/mdx.
@@ -27,11 +28,20 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
         {children}
       </p>
     ),
-    a: ({ children, href, ...props }) => (
-      <a className="font-medium text-brand-cyan underline underline-offset-4 transition-colors hover:text-brand-blue" href={href} {...props}>
-        {children}
-      </a>
-    ),
+    a: ({ children, href, ...props }) => {
+      const safeHref = isSafeHref(href) ? href : undefined;
+      const external = typeof safeHref === "string" && isExternalHttpHref(safeHref);
+      return (
+        <a
+          {...props}
+          className="font-medium text-brand-cyan underline underline-offset-4 transition-colors hover:text-brand-blue"
+          href={safeHref}
+          {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        >
+          {children}
+        </a>
+      );
+    },
     ul: ({ children, ...props }) => (
       <ul className="my-4 list-disc space-y-2 pl-6 text-foreground/85 marker:text-brand-cyan" {...props}>
         {children}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useLocale, useTranslations } from "next-intl";
@@ -20,7 +20,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { categories } from "@/content/categories";
 import { asLocale } from "@/content/types";
 import { brandButton } from "@/lib/button-styles";
-import { submitErrorKey, submitMessage } from "@/lib/message-client";
+import { createSubmissionId, submitErrorKey, submitMessage } from "@/lib/message-client";
 import { cn } from "@/lib/utils";
 import { createQuestionFieldsSchema, type QuestionFormValues } from "@/lib/validation";
 
@@ -35,6 +35,14 @@ export function QuestionForm() {
   const locale = asLocale(useLocale());
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const formStartedAtRef = useRef(0);
+  const submissionIdRef = useRef("");
+  const inFlightRef = useRef(false);
+
+  useEffect(() => {
+    formStartedAtRef.current = Date.now();
+    submissionIdRef.current = createSubmissionId();
+  }, []);
 
   // Base UI's Select.Value reads labels from `items`, otherwise it would show
   // the raw category id (e.g. "what-if") after a selection is made.
@@ -59,6 +67,7 @@ export function QuestionForm() {
         subjectMax: errors("subjectMax"),
         messageMin: errors("messageMin"),
         messageMax: errors("messageMax"),
+        invalidCharacters: errors("invalidCharacters"),
       }),
     [errors],
   );
@@ -78,24 +87,45 @@ export function QuestionForm() {
       category: "",
       question: "",
       website: "",
+      formStartedAt: 1,
+      submissionId: "pending-submission",
     },
   });
 
-  const onSubmit = handleSubmit(async (values) => {
-    setSubmitError(null);
-    const result = await submitMessage({ kind: "question", ...values });
-
-    if (result.ok) {
-      setSubmitted(true);
-      reset();
-      toast.success(t("successTitle"), { description: t("successBody") });
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    if (inFlightRef.current) {
+      event.preventDefault();
       return;
     }
+    inFlightRef.current = true;
 
-    const message = errors(submitErrorKey(result.code));
-    setSubmitError(message);
-    toast.error(message);
-  });
+    const submit = handleSubmit(async (values) => {
+      setSubmitError(null);
+      const result = await submitMessage({
+        kind: "question",
+        ...values,
+        formStartedAt: formStartedAtRef.current || Date.now(),
+        submissionId: submissionIdRef.current || createSubmissionId(),
+      });
+
+      if (result.ok) {
+        setSubmitted(true);
+        reset();
+        toast.success(t("successTitle"), { description: t("successBody") });
+        return;
+      }
+
+      const message = errors(submitErrorKey(result.code));
+      setSubmitError(message);
+      toast.error(message);
+    });
+
+    void submit(event)
+      .catch(() => undefined)
+      .finally(() => {
+        inFlightRef.current = false;
+      });
+  };
 
   if (submitted) {
     return (
@@ -104,6 +134,8 @@ export function QuestionForm() {
         body={t("successBody")}
         actionLabel={t("another")}
         onReset={() => {
+          submissionIdRef.current = createSubmissionId();
+          formStartedAtRef.current = Date.now();
           setSubmitted(false);
           setSubmitError(null);
         }}
@@ -272,6 +304,10 @@ export function QuestionForm() {
             <span>{t("privacy")}</span>
           </p>
         </div>
+
+        <p className="border-t border-white/[0.07] pt-4 text-xs leading-6 text-muted-foreground/85">
+          {t("privacyNote")}
+        </p>
       </form>
     </div>
   );

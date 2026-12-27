@@ -17,6 +17,7 @@ import { getBlogPost, getBlogPosts, getRelatedContent } from "@/content/blog";
 import { Link } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { getContentLabels } from "@/lib/content/labels";
+import { serializeJsonLd } from "@/lib/json-ld";
 import { buildPageMetadata } from "@/lib/metadata";
 import { buildArticleJsonLd } from "@/lib/structured-data";
 
@@ -81,7 +82,7 @@ export default async function BlogDetailPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          __html: serializeJsonLd(jsonLd),
         }}
       />
 
