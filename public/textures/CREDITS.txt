@@ -5,7 +5,7 @@ Source: Solar System Scope (https://www.solarsystemscope.com/textures/)
 License: Creative Commons Attribution 4.0 International (CC BY 4.0)
          https://creativecommons.org/licenses/by/4.0/
 
-Files (2K, 2048 x 1024 unless noted):
+Files (2K, 2048 x 1024 unless noted; used on the "high" quality tier):
 - 2k_sun.jpg
 - 2k_mercury.jpg
 - 2k_venus_atmosphere.jpg
@@ -18,6 +18,11 @@ Files (2K, 2048 x 1024 unless noted):
 - 2k_uranus.jpg
 - 2k_neptune.jpg
 - 2k_stars_milky_way.jpg
+
+Lighter variants (same source and license; resized from the 2K originals):
+- 1k_* (1024 x 512; ring PNG 1024 x 63 RGBA) — used on the "medium" tier
+- 512_* (512 x 256; ring PNG 512 x 31 RGBA) — used on the "low" tier
+The file names mirror the 2K list above (e.g. 1k_sun.jpg, 512_sun.jpg).
 
 Attribution is shown in the website footer:
 "Planet textures: Solar System Scope (CC BY 4.0)".

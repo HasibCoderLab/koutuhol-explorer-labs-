@@ -2,14 +2,22 @@
  * Solar-system data and visual scaling — the single source of truth for the
  * hero 3D scene.
  *
- * Orbital elements, periods and axial tilts come from the NASA planetary fact
- * sheet. Distance and size values are the *visual* values: real scales are
- * compressed non-linearly so every body stays visible in the hero framing,
- * while every orbit still obeys Kepler's laws with the Sun at one focus.
+ * Orbital periods, eccentricities, inclinations, axial tilts and diameters
+ * come from the NASA NSSDCA Planetary Fact Sheet (Metric), last updated
+ * 13 November 2026: https://nssdc.gsfc.nasa.gov/planetary/factsheet/
+ * Semimajor axes (AU) are from the same site's individual planet fact sheets
+ * (e.g. https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html).
+ *
+ * Distance and size values are the *visual* values: real scales are compressed
+ * non-linearly so every body stays visible in the hero framing, while every
+ * orbit still obeys Kepler's laws with the Sun at one focus. The visual orbit
+ * bands are chosen so neighbouring bodies, moons, rings and the asteroid belt
+ * never overlap.
  *
  * Visual radii (world units) are tuned for the wide 1440px framing
- * (camera distance 20, fov 35°): the Sun is ~32% of hero height, Jupiter ~16%
- * at the centre depth (≥12% even when far), Earth ~7.6% (≥6% even when far).
+ * (camera distance 18.5, fov 32°): the Sun is ~36% of hero height, Jupiter
+ * ~13% and Earth ~11% (slightly smaller when on the far side of its orbit).
+ * Inner orbits leave a clear gap around the Sun so Mercury stays readable.
  */
 
 export type PlanetKey =
@@ -33,7 +41,7 @@ export interface PlanetSpec {
   inclinationDeg: number;
   /** NASA axial tilt / obliquity (degrees). */
   axialTiltDeg: number;
-  /** NASA mean radius (km) — reference for the compressed size. */
+  /** NASA fact-sheet diameter ÷ 2 (km) — reference only; rendering is compressed. */
   realRadiusKm: number;
   /** NASA semi-major axis (AU) — reference for the compressed distance. */
   realOrbitAU: number;
@@ -56,8 +64,8 @@ export interface PlanetSpec {
 }
 
 export const SUN = {
-  texture: "/textures/2k_sun.jpg",
-  bodyRadius: 2.02,
+  texture: "2k_sun.jpg",
+  bodyRadius: 1.9,
   spinRate: 0.03,
 } as const;
 
@@ -69,16 +77,16 @@ export const SUN = {
 export const PLANETS: PlanetSpec[] = [
   {
     key: "mercury",
-    texture: "/textures/2k_mercury.jpg",
-    periodDays: 88,
-    eccentricity: 0.205,
+    texture: "2k_mercury.jpg",
+    periodDays: 88.0,
+    eccentricity: 0.206,
     inclinationDeg: 7.0,
-    axialTiltDeg: 0.01,
-    realRadiusKm: 2439.7,
+    axialTiltDeg: 0.034,
+    realRadiusKm: 2439.5,
     realOrbitAU: 0.387,
     orbitRadius: 2.86,
-    bodyRadius: 0.13,
-    startAnomalyDeg: 74,
+    bodyRadius: 0.14,
+    startAnomalyDeg: 140,
     ascendingNodeDeg: 0,
     argumentPerihelionDeg: 0,
     spinRate: 0.12,
@@ -86,16 +94,16 @@ export const PLANETS: PlanetSpec[] = [
   },
   {
     key: "venus",
-    texture: "/textures/2k_venus_atmosphere.jpg",
+    texture: "2k_venus_atmosphere.jpg",
     periodDays: 224.7,
     eccentricity: 0.007,
     inclinationDeg: 3.4,
     axialTiltDeg: 177.4,
-    realRadiusKm: 6051.8,
+    realRadiusKm: 6052,
     realOrbitAU: 0.723,
-    orbitRadius: 3.85,
+    orbitRadius: 3.9,
     bodyRadius: 0.24,
-    startAnomalyDeg: 186,
+    startAnomalyDeg: 0,
     ascendingNodeDeg: 0,
     argumentPerihelionDeg: 0,
     spinRate: 0.16,
@@ -103,16 +111,16 @@ export const PLANETS: PlanetSpec[] = [
   },
   {
     key: "earth",
-    texture: "/textures/2k_earth_daymap.jpg",
+    texture: "2k_earth_daymap.jpg",
     periodDays: 365.2,
     eccentricity: 0.017,
-    inclinationDeg: 0,
-    axialTiltDeg: 23.5,
-    realRadiusKm: 6371,
+    inclinationDeg: 0.0,
+    axialTiltDeg: 23.4,
+    realRadiusKm: 6378,
     realOrbitAU: 1.0,
-    orbitRadius: 5.02,
+    orbitRadius: 5.1,
     bodyRadius: 0.48,
-    startAnomalyDeg: 265,
+    startAnomalyDeg: 35,
     ascendingNodeDeg: 0,
     argumentPerihelionDeg: 0,
     spinRate: 0.5,
@@ -121,16 +129,16 @@ export const PLANETS: PlanetSpec[] = [
   },
   {
     key: "mars",
-    texture: "/textures/2k_mars.jpg",
-    periodDays: 687,
+    texture: "2k_mars.jpg",
+    periodDays: 687.0,
     eccentricity: 0.094,
     inclinationDeg: 1.8,
     axialTiltDeg: 25.2,
-    realRadiusKm: 3389.5,
+    realRadiusKm: 3396,
     realOrbitAU: 1.524,
-    orbitRadius: 6.77,
+    orbitRadius: 6.9,
     bodyRadius: 0.2,
-    startAnomalyDeg: 332,
+    startAnomalyDeg: 45,
     ascendingNodeDeg: 0,
     argumentPerihelionDeg: 0,
     spinRate: 0.46,
@@ -138,16 +146,16 @@ export const PLANETS: PlanetSpec[] = [
   },
   {
     key: "jupiter",
-    texture: "/textures/2k_jupiter.jpg",
+    texture: "2k_jupiter.jpg",
     periodDays: 4331,
     eccentricity: 0.049,
     inclinationDeg: 1.3,
     axialTiltDeg: 3.1,
-    realRadiusKm: 69911,
-    realOrbitAU: 5.203,
-    orbitRadius: 9.79,
+    realRadiusKm: 71492,
+    realOrbitAU: 5.204,
+    orbitRadius: 9.9,
     bodyRadius: 1.0,
-    startAnomalyDeg: 20,
+    startAnomalyDeg: 70,
     ascendingNodeDeg: 0,
     argumentPerihelionDeg: 0,
     spinRate: 0.6,
@@ -155,16 +163,16 @@ export const PLANETS: PlanetSpec[] = [
   },
   {
     key: "saturn",
-    texture: "/textures/2k_saturn.jpg",
+    texture: "2k_saturn.jpg",
     periodDays: 10747,
-    eccentricity: 0.057,
+    eccentricity: 0.052,
     inclinationDeg: 2.5,
     axialTiltDeg: 26.7,
-    realRadiusKm: 58232,
-    realOrbitAU: 9.537,
-    orbitRadius: 13.04,
+    realRadiusKm: 60268,
+    realOrbitAU: 9.573,
+    orbitRadius: 13.15,
     bodyRadius: 0.52,
-    startAnomalyDeg: 50,
+    startAnomalyDeg: 60,
     ascendingNodeDeg: 0,
     argumentPerihelionDeg: 0,
     spinRate: 0.52,
@@ -173,16 +181,16 @@ export const PLANETS: PlanetSpec[] = [
   },
   {
     key: "uranus",
-    texture: "/textures/2k_uranus.jpg",
+    texture: "2k_uranus.jpg",
     periodDays: 30589,
-    eccentricity: 0.046,
+    eccentricity: 0.047,
     inclinationDeg: 0.8,
     axialTiltDeg: 97.8,
-    realRadiusKm: 25362,
-    realOrbitAU: 19.19,
-    orbitRadius: 16.03,
+    realRadiusKm: 25559,
+    realOrbitAU: 19.165,
+    orbitRadius: 16.2,
     bodyRadius: 0.26,
-    startAnomalyDeg: 52,
+    startAnomalyDeg: 90,
     ascendingNodeDeg: 0,
     argumentPerihelionDeg: 0,
     spinRate: 0.34,
@@ -191,16 +199,16 @@ export const PLANETS: PlanetSpec[] = [
   },
   {
     key: "neptune",
-    texture: "/textures/2k_neptune.jpg",
+    texture: "2k_neptune.jpg",
     periodDays: 59800,
-    eccentricity: 0.011,
+    eccentricity: 0.010,
     inclinationDeg: 1.8,
     axialTiltDeg: 28.3,
-    realRadiusKm: 24622,
-    realOrbitAU: 30.07,
-    orbitRadius: 17.7,
+    realRadiusKm: 24764,
+    realOrbitAU: 30.178,
+    orbitRadius: 17.95,
     bodyRadius: 0.25,
-    startAnomalyDeg: 86,
+    startAnomalyDeg: 80,
     ascendingNodeDeg: 0,
     argumentPerihelionDeg: 0,
     spinRate: 0.36,
@@ -212,7 +220,7 @@ export const EARTH_SPEC = PLANETS.find((p) => p.key === "earth")!;
 
 /** Moon (visual values, relative to Earth's visual radius). */
 export const MOON = {
-  texture: "/textures/2k_moon.jpg",
+  texture: "2k_moon.jpg",
   orbitScale: 1.45,
   radiusScale: 0.24,
   /** Visual orbit period (seconds). */
@@ -222,8 +230,8 @@ export const MOON = {
 
 /** Asteroid belt sits between Mars and Jupiter (visual world radii). */
 export const BELT = {
-  inner: 7.75,
-  outer: 8.3,
+  inner: 7.85,
+  outer: 8.24,
   thickness: 0.16,
   /** Kepler-like period in seconds for the belt rocks. */
   periodSecMin: 96,
@@ -239,8 +247,8 @@ export const NEAR_EARTH = {
   countWide: 6,
   countLow: 3,
   passHalf: 4.6,
-  rockMin: 0.08,
-  rockMax: 0.2,
+  rockMin: 0.15,
+  rockMax: 0.36,
   speedMin: 0.55,
   speedMax: 1.05,
 } as const;
@@ -263,7 +271,7 @@ export interface Framing {
 }
 
 export const WIDE_FRAMING: Framing = {
-  distance: 20,
+  distance: 18.5,
   elevationDeg: 20,
   sunNdcX: 0.36,
   sunNdcY: 0.12,
@@ -272,16 +280,20 @@ export const WIDE_FRAMING: Framing = {
 };
 
 export const NARROW_FRAMING: Framing = {
-  distance: 35.5,
+  distance: 36,
   elevationDeg: 22,
   sunNdcX: -0.04,
-  sunNdcY: 0.46,
+  sunNdcY: 0.4,
   parallaxAzimuth: 0.026,
   parallaxElevation: 0.016,
 };
 
-/** Narrow / phone framing uses a taller aspect threshold. */
-export const NARROW_ASPECT = 0.82;
+/**
+ * Narrow / portrait-tablet framing: below this aspect the hero uses the
+ * stacked below-lg layout (copy below the scene), so the camera uses the
+ * narrow framing to keep the Sun above the copy.
+ */
+export const NARROW_ASPECT = 1.05;
 
 export function getFraming(aspect: number): Framing {
   return aspect < NARROW_ASPECT ? NARROW_FRAMING : WIDE_FRAMING;

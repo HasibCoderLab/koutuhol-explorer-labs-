@@ -19,11 +19,11 @@ export function PageHero({ eyebrow, title, accent, description, children, classN
     <section className={cn("relative overflow-hidden pt-32 pb-12 sm:pt-36 sm:pb-16", className)}>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 right-[-12%] size-[30rem] rounded-full bg-brand-purple/[0.14] blur-[130px]"
+        className="pointer-events-none absolute -top-24 right-[-12%] size-[30rem] rounded-full bg-brand-purple/[0.1] blur-[140px]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-10 left-[-10%] size-[24rem] rounded-full bg-brand-cyan/[0.1] blur-[120px]"
+        className="pointer-events-none absolute top-10 left-[-10%] size-[24rem] rounded-full bg-brand-cyan/[0.08] blur-[130px]"
       />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -42,7 +42,7 @@ export function PageHero({ eyebrow, title, accent, description, children, classN
             )}
           </h1>
           {description && (
-            <p className="mt-5 max-w-2xl text-[15.5px] leading-8 text-foreground/75 sm:text-[17px] sm:leading-9">
+            <p className="mt-5 max-w-2xl text-[16px] leading-8 text-foreground/82 sm:text-[17.5px] sm:leading-9">
               {description}
             </p>
           )}

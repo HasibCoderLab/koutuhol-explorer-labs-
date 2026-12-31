@@ -24,17 +24,24 @@ export async function DocumentariesSection() {
   return (
     <section
       id="documentaries"
-      className="relative scroll-mt-20 bg-gradient-to-b from-[#050711] via-[#050711] to-[#050711]/95 py-20 sm:py-24 lg:py-28"
+      className="hero-next-section relative z-10 scroll-mt-20 overflow-hidden rounded-t-[2.25rem] bg-[#050711] py-20 sm:rounded-t-[3rem] sm:py-24 lg:py-28"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <Reveal>
-          <SectionHeading
-            eyebrow={t("eyebrow")}
-            title={t("title")}
-            accent={t("titleAccent")}
-            description={t("description")}
-          />
-        </Reveal>
+      {/* Light spill from the hero blast: the section rises over the sticky
+          hero with a glowing seam and a warm-to-cyan wash at its top edge. */}
+      <div aria-hidden="true" className="hero-next-glow pointer-events-none absolute inset-x-0 top-0 h-[34rem]" />
+      <div aria-hidden="true" className="hero-next-seam pointer-events-none absolute inset-x-0 top-0 h-px" />
+
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* The heading's rise is driven directly by the hero scroll journey
+            (--hero-rise), so it needs no separate viewport-triggered reveal.
+            Without the journey (reduced motion / no JS) it is simply visible. */}
+        <SectionHeading
+          eyebrow={t("eyebrow")}
+          title={t("title")}
+          accent={t("titleAccent")}
+          description={t("description")}
+          journeyRise
+        />
 
         <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {items.map((topic, index) => {

@@ -29,6 +29,8 @@ const PRIMARY_NAV = [
 ] as const;
 
 const SECONDARY_NAV = [
+  { key: "mindLab", href: "/mind-lab" },
+  { key: "discovery", href: "/discovery" },
   { key: "research", href: "/research-policy" },
   { key: "contact", href: "/contact" },
 ] as const;

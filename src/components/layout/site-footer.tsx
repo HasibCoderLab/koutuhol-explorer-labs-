@@ -24,6 +24,8 @@ export async function SiteFooter() {
   ];
   const labLinks = [
     { label: nav("about"), href: "/about" },
+    { label: nav("mindLab"), href: "/mind-lab" },
+    { label: nav("discovery"), href: "/discovery" },
     { label: nav("research"), href: "/research-policy" },
     { label: nav("contact"), href: "/contact" },
   ];

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { QUALITY_SETTINGS, type QualityLevel } from "@/components/experience/quality";
 import { createRockGeometry } from "./asteroids";
 import { BELT } from "./solar-config";
 import { mulberry32 } from "./space-math";
@@ -27,11 +28,12 @@ interface BeltRock {
   spin: THREE.Vector3;
 }
 
-export function AsteroidBelt({ low }: { low: boolean }) {
-  const count = low ? BELT.countLow : BELT.countWide;
+export function AsteroidBelt({ quality }: { quality: QualityLevel }) {
+  const settings = QUALITY_SETTINGS[quality];
+  const count = settings.beltCount;
   const meshRef = useRef<THREE.InstancedMesh>(null);
 
-  const geometry = useMemo(() => createRockGeometry(low ? 0 : 1), [low]);
+  const geometry = useMemo(() => createRockGeometry(settings.rockDetail), [settings.rockDetail]);
   useEffect(() => () => geometry.dispose(), [geometry]);
 
   const rocks = useMemo<BeltRock[]>(() => {

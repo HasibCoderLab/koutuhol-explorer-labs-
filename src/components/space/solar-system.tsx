@@ -4,6 +4,13 @@ import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
+import {
+  QUALITY_SETTINGS,
+  texturePath,
+  type QualityLevel,
+} from "@/components/experience/quality";
+import { scrollStore } from "@/components/experience/scroll-store";
+import { heroJourneyState } from "@/lib/scroll-progress";
 import { Sun } from "./sun";
 import { earthWorld } from "./earth-tracker";
 import { orbitLinePositions, orbitQuaternion, planetPosition } from "./orbit-math";
@@ -30,7 +37,7 @@ function prepareTexture(texture: THREE.Texture, anisotropy: number) {
  * rings and faint orbit lines. The camera framing puts the Sun near 68% of
  * the wide viewport, while the hero copy sits over a dark left scrim.
  */
-export function SolarSystem({ low }: { low: boolean }) {
+export function SolarSystem({ quality }: { quality: QualityLevel }) {
   const orbitQuats = useMemo(
     () =>
       Object.fromEntries(
@@ -39,6 +46,10 @@ export function SolarSystem({ low }: { low: boolean }) {
     [],
   );
 
+  const ambientRef = useRef<THREE.AmbientLight>(null);
+  const pointRef = useRef<THREE.PointLight>(null);
+  const directionalRef = useRef<THREE.DirectionalLight>(null);
+
   useEffect(
     () => () => {
       earthWorld.ready = false;
@@ -46,20 +57,34 @@ export function SolarSystem({ low }: { low: boolean }) {
     [],
   );
 
+  // The solar blast briefly floods the planets with extra light; the values
+  // return to the exact resting intensities when scroll progress is 0.
+  useFrame(() => {
+    const { blast } = heroJourneyState(scrollStore.get().heroProgress);
+    if (ambientRef.current) ambientRef.current.intensity = 0.36 + blast * 0.1;
+    if (pointRef.current) pointRef.current.intensity = 1.3 + blast * 2.4;
+    if (directionalRef.current) directionalRef.current.intensity = 0.3 + blast * 0.85;
+  });
+
   return (
     <group>
       {/* Day/night lighting comes from the Sun; a little ambient keeps the
           night side readable against the dark sky. */}
-      <ambientLight intensity={0.34} color="#b9ccff" />
-      <pointLight color="#fff3de" intensity={1.75} decay={0} distance={0} />
-      <directionalLight position={[0, 8, 20]} intensity={0.28} color="#cfe0ff" />
+      <ambientLight ref={ambientRef} intensity={0.36} color="#b9ccff" />
+      <pointLight ref={pointRef} color="#fff3de" intensity={1.3} decay={0} distance={0} />
+      <directionalLight
+        ref={directionalRef}
+        position={[0, 8, 20]}
+        intensity={0.3}
+        color="#cfe0ff"
+      />
 
-      <Sun position={[0, 0, 0]} radius={SUN.bodyRadius} low={low} />
+      <Sun position={[0, 0, 0]} radius={SUN.bodyRadius} quality={quality} />
 
-      <OrbitLines low={low} quats={orbitQuats} />
+      <OrbitLines quality={quality} quats={orbitQuats} />
 
       {PLANETS.map((spec) => (
-        <Planet key={spec.key} spec={spec} quat={orbitQuats[spec.key]} low={low} />
+        <Planet key={spec.key} spec={spec} quat={orbitQuats[spec.key]} quality={quality} />
       ))}
     </group>
   );
@@ -68,13 +93,14 @@ export function SolarSystem({ low }: { low: boolean }) {
 /* ------------------------------ Orbit lines ----------------------------- */
 
 function OrbitLines({
-  low,
+  quality,
   quats,
 }: {
-  low: boolean;
+  quality: QualityLevel;
   quats: Record<PlanetSpec["key"], THREE.Quaternion>;
 }) {
-  const segments = low ? 72 : 160;
+  const settings = QUALITY_SETTINGS[quality];
+  const segments = settings.orbitSegments;
   const lines = useMemo(
     () =>
       PLANETS.map((spec) => {
@@ -89,13 +115,13 @@ function OrbitLines({
         const material = new THREE.LineBasicMaterial({
           color: spec.color,
           transparent: true,
-          opacity: low ? 0.12 : 0.18,
+          opacity: settings.orbitOpacity,
           depthWrite: false,
           blending: THREE.AdditiveBlending,
         });
         return new THREE.Line(geometry, material);
       }),
-    [quats, segments, low],
+    [quats, segments, settings.orbitOpacity],
   );
 
   useEffect(
@@ -122,14 +148,15 @@ function OrbitLines({
 function Planet({
   spec,
   quat,
-  low,
+  quality,
 }: {
   spec: PlanetSpec;
   quat: THREE.Quaternion;
-  low: boolean;
+  quality: QualityLevel;
 }) {
-  const map = useTexture(spec.texture);
-  useMemo(() => prepareTexture(map, low ? 2 : 8), [map, low]);
+  const map = useTexture(texturePath(spec.texture, quality));
+  const settings = QUALITY_SETTINGS[quality];
+  useMemo(() => prepareTexture(map, settings.anisotropy), [map, settings.anisotropy]);
 
   const groupRef = useRef<THREE.Group>(null);
   const spinRef = useRef<THREE.Mesh>(null);
@@ -137,7 +164,7 @@ function Planet({
 
   const tiltRad = renderAxialTiltDeg(spec.axialTiltDeg) * DEG2RAD;
   const spinDirection = isRetrograde(spec.axialTiltDeg) ? -1 : 1;
-  const segments: [number, number] = low ? [24, 16] : [48, 32];
+  const segments = settings.planetSegments;
 
   useFrame((state) => {
     const t = state.clock.elapsedTime;
@@ -167,8 +194,7 @@ function Planet({
             map={map}
             radius={radius}
             spinRef={spinRef}
-            segments={segments}
-            low={low}
+            quality={quality}
           />
         ) : (
           <mesh ref={spinRef}>
@@ -177,11 +203,11 @@ function Planet({
           </mesh>
         )}
 
-        {spec.key === "earth" && <Atmosphere radius={radius} />}
-        {spec.ring === "uranus" && <UranusRings radius={radius} />}
+        {spec.key === "earth" && <Atmosphere radius={radius} quality={quality} />}
+        {spec.ring === "uranus" && <UranusRings radius={radius} quality={quality} />}
       </group>
 
-      {spec.hasMoon && <Moon earthRadius={radius} low={low} />}
+      {spec.hasMoon && <Moon earthRadius={radius} quality={quality} />}
     </group>
   );
 }
@@ -193,8 +219,12 @@ function Planet({
  * (u: inner → outer). RingGeometry's UVs are planar, so remap every vertex:
  * u = normalised radius, v = 0.5.
  */
-function createSaturnRingGeometry(inner: number, outer: number, low: boolean) {
-  const geometry = new THREE.RingGeometry(inner, outer, low ? 64 : 128, low ? 14 : 28);
+function createSaturnRingGeometry(
+  inner: number,
+  outer: number,
+  segments: [number, number],
+) {
+  const geometry = new THREE.RingGeometry(inner, outer, segments[0], segments[1]);
   const position = geometry.attributes.position;
   const uv = geometry.attributes.uv as THREE.BufferAttribute;
   const span = outer - inner;
@@ -215,25 +245,25 @@ function SaturnBody({
   map,
   radius,
   spinRef,
-  segments,
-  low,
+  quality,
 }: {
   map: THREE.Texture;
   radius: number;
   spinRef: RefObject<THREE.Mesh | null>;
-  segments: [number, number];
-  low: boolean;
+  quality: QualityLevel;
 }) {
-  const ringMap = useTexture("/textures/2k_saturn_ring_alpha.png");
+  const settings = QUALITY_SETTINGS[quality];
+  const segments = settings.planetSegments;
+  const ringMap = useTexture(texturePath("2k_saturn_ring_alpha.png", quality));
   useMemo(() => {
     ringMap.colorSpace = THREE.SRGBColorSpace;
-    ringMap.anisotropy = low ? 2 : 8;
+    ringMap.anisotropy = settings.anisotropy;
     ringMap.needsUpdate = true;
-  }, [ringMap, low]);
+  }, [ringMap, settings.anisotropy]);
 
   const ringGeometry = useMemo(
-    () => createSaturnRingGeometry(radius * 1.3, radius * 1.95, low),
-    [radius, low],
+    () => createSaturnRingGeometry(radius * 1.3, radius * 1.95, settings.ringSegments),
+    [radius, settings.ringSegments],
   );
   useEffect(() => () => ringGeometry.dispose(), [ringGeometry]);
 
@@ -258,7 +288,8 @@ function SaturnBody({
 }
 
 /** Simple pale procedural rings for Uranus (real rings are dark and faint). */
-function UranusRings({ radius }: { radius: number }) {
+function UranusRings({ radius, quality }: { radius: number; quality: QualityLevel }) {
+  const settings = QUALITY_SETTINGS[quality];
   const rings = useMemo(
     () => [
       { inner: radius * 1.45, outer: radius * 1.56, opacity: 0.34 },
@@ -272,7 +303,7 @@ function UranusRings({ radius }: { radius: number }) {
     <group>
       {rings.map((ring, index) => (
         <mesh key={index} rotation={[-Math.PI / 2, 0, 0]} renderOrder={1}>
-          <ringGeometry args={[ring.inner, ring.outer, 96]} />
+          <ringGeometry args={[ring.inner, ring.outer, settings.uranusRingSegments]} />
           <meshBasicMaterial
             color="#bfe9ff"
             transparent
@@ -311,13 +342,14 @@ const ATMOSPHERE_FRAGMENT = /* glsl */ `
 `;
 
 /** Thin blue atmospheric halo around Earth (additive rim, lit naturally). */
-function Atmosphere({ radius }: { radius: number }) {
+function Atmosphere({ radius, quality }: { radius: number; quality: QualityLevel }) {
+  const segments = QUALITY_SETTINGS[quality].atmosphereSegments;
   const material = useMemo(
     () =>
       new THREE.ShaderMaterial({
         uniforms: {
           u_color: { value: new THREE.Color("#6cc4ff") },
-          u_intensity: { value: 1.05 },
+          u_intensity: { value: 0.55 },
         },
         vertexShader: ATMOSPHERE_VERTEX,
         fragmentShader: ATMOSPHERE_FRAGMENT,
@@ -332,8 +364,8 @@ function Atmosphere({ radius }: { radius: number }) {
   useEffect(() => () => material.dispose(), [material]);
 
   return (
-    <mesh scale={1.05} renderOrder={2}>
-      <sphereGeometry args={[radius, 40, 28]} />
+    <mesh scale={1.04} renderOrder={2}>
+      <sphereGeometry args={[radius, segments[0], segments[1]]} />
       <primitive object={material} attach="material" />
     </mesh>
   );
@@ -341,9 +373,10 @@ function Atmosphere({ radius }: { radius: number }) {
 
 /* --------------------------------- Moon --------------------------------- */
 
-function Moon({ earthRadius, low }: { earthRadius: number; low: boolean }) {
-  const map = useTexture(MOON.texture);
-  useMemo(() => prepareTexture(map, low ? 2 : 4), [map, low]);
+function Moon({ earthRadius, quality }: { earthRadius: number; quality: QualityLevel }) {
+  const settings = QUALITY_SETTINGS[quality];
+  const map = useTexture(texturePath(MOON.texture, quality));
+  useMemo(() => prepareTexture(map, settings.anisotropy), [map, settings.anisotropy]);
 
   const orbitRef = useRef<THREE.Group>(null);
   const moonRef = useRef<THREE.Mesh>(null);
@@ -363,7 +396,9 @@ function Moon({ earthRadius, low }: { earthRadius: number; low: boolean }) {
     <group rotation={[MOON.inclinationDeg * DEG2RAD, 0, 0]}>
       <group ref={orbitRef}>
         <mesh ref={moonRef} position={[orbitRadius, 0, 0]}>
-          <sphereGeometry args={[moonRadius, low ? 16 : 28, low ? 12 : 20]} />
+          <sphereGeometry
+            args={[moonRadius, settings.moonSegments[0], settings.moonSegments[1]]}
+          />
           <meshStandardMaterial map={map} roughness={1} metalness={0} />
         </mesh>
       </group>

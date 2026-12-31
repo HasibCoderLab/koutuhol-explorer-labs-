@@ -29,7 +29,17 @@ const FIELD_CLASS =
 
 const LABEL_CLASS = "text-[13.5px] font-medium text-foreground/90";
 
-export function QuestionForm() {
+interface QuestionFormProps {
+  suggestedQuestion?: string;
+  suggestedLabel?: string;
+  suggestedPrompt?: string;
+}
+
+export function QuestionForm({
+  suggestedQuestion,
+  suggestedLabel,
+  suggestedPrompt,
+}: QuestionFormProps) {
   const t = useTranslations("Forms.question");
   const errors = useTranslations("Forms.errors");
   const locale = asLocale(useLocale());
@@ -77,6 +87,7 @@ export function QuestionForm() {
     control,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors: fieldErrors, isSubmitting },
   } = useForm<QuestionFormValues>({
     resolver: zodResolver(schema),
@@ -246,12 +257,32 @@ export function QuestionForm() {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="question-text" className={LABEL_CLASS}>
-            {t("questionLabel")}
-            <span aria-hidden="true" className="text-brand-magenta">
-              *
-            </span>
-          </Label>
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <Label htmlFor="question-text" className={LABEL_CLASS}>
+              {t("questionLabel")}
+              <span aria-hidden="true" className="text-brand-magenta">
+                *
+              </span>
+            </Label>
+            {suggestedQuestion && (
+              <button
+                type="button"
+                onClick={() => {
+                  setValue("question", suggestedQuestion, {
+                    shouldDirty: true,
+                    shouldTouch: true,
+                    shouldValidate: true,
+                  });
+                }}
+                className="text-xs font-medium text-brand-cyan transition-colors hover:text-white"
+              >
+                {suggestedLabel ?? t("questionPlaceholder")}
+              </button>
+            )}
+          </div>
+          {suggestedPrompt && (
+            <p className="text-xs leading-5 text-muted-foreground">{suggestedPrompt}</p>
+          )}
           <Textarea
             id="question-text"
             rows={5}

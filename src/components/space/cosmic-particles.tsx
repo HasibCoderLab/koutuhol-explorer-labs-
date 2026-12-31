@@ -4,6 +4,11 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
+import {
+  QUALITY_SETTINGS,
+  texturePath,
+  type QualityLevel,
+} from "@/components/experience/quality";
 import { gaussian, mulberry32 } from "./space-math";
 
 const TAU = Math.PI * 2;
@@ -75,8 +80,8 @@ function buildStars(count: number) {
   return { positions, colors, sizes, phases };
 }
 
-function StarLayer({ low, dpr }: { low: boolean; dpr: number }) {
-  const data = useMemo(() => buildStars(low ? 560 : 1600), [low]);
+function StarLayer({ count, dpr }: { count: number; dpr: number }) {
+  const data = useMemo(() => buildStars(count), [count]);
   const pointsRef = useRef<THREE.Points>(null);
 
   const material = useMemo(
@@ -218,8 +223,8 @@ function buildGalaxy(count: number) {
   return { positions, colors, sizes, phases };
 }
 
-function Galaxy({ low, dpr }: { low: boolean; dpr: number }) {
-  const data = useMemo(() => buildGalaxy(low ? 1300 : 3600), [low]);
+function Galaxy({ count, dpr }: { count: number; dpr: number }) {
+  const data = useMemo(() => buildGalaxy(count), [count]);
   const spinRef = useRef<THREE.Group>(null);
 
   const material = useMemo(
@@ -444,20 +449,28 @@ const MILKY_FRAGMENT = /* glsl */ `
   }
 `;
 
-function MilkyWayBand({ low }: { low: boolean }) {
-  const texture = useTexture("/textures/2k_stars_milky_way.jpg");
+function MilkyWayBand({
+  anisotropy,
+  opacity,
+  quality,
+}: {
+  anisotropy: number;
+  opacity: number;
+  quality: QualityLevel;
+}) {
+  const texture = useTexture(texturePath("2k_stars_milky_way.jpg", quality));
   useMemo(() => {
     texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = low ? 2 : 4;
+    texture.anisotropy = anisotropy;
     texture.needsUpdate = true;
-  }, [texture, low]);
+  }, [texture, anisotropy]);
 
   const uniforms = useMemo(
     () => ({
       u_map: { value: texture },
-      u_opacity: { value: low ? 0.55 : 0.85 },
+      u_opacity: { value: opacity },
     }),
-    [texture, low],
+    [texture, opacity],
   );
 
   return (
@@ -477,19 +490,24 @@ function MilkyWayBand({ low }: { low: boolean }) {
 
 /* ------------------------------- Composite ------------------------------- */
 
-export function CosmicParticles({ low }: { low: boolean }) {
+export function CosmicParticles({ quality }: { quality: QualityLevel }) {
+  const settings = QUALITY_SETTINGS[quality];
   const dpr = useThree((state) => state.viewport.dpr);
   const pixelRatio = Math.min(dpr, 2);
-  const nebulas = low ? NEBULA_SPECS.slice(0, 2) : NEBULA_SPECS;
+  const nebulas = NEBULA_SPECS.slice(0, settings.nebulaCount);
 
   return (
     <group>
-      <MilkyWayBand low={low} />
+      <MilkyWayBand
+        anisotropy={Math.min(settings.anisotropy, 4)}
+        opacity={settings.milkyWayOpacity}
+        quality={quality}
+      />
       {nebulas.map((spec, index) => (
         <NebulaPlane key={spec.seed} spec={spec} phaseOffset={index * 17.3} />
       ))}
-      <Galaxy low={low} dpr={pixelRatio} />
-      <StarLayer low={low} dpr={pixelRatio} />
+      <Galaxy count={settings.galaxyCount} dpr={pixelRatio} />
+      <StarLayer count={settings.starCount} dpr={pixelRatio} />
     </group>
   );
 }

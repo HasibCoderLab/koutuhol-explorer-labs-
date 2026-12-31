@@ -3,72 +3,21 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { QUALITY_SETTINGS, type QualityLevel } from "@/components/experience/quality";
 import { earthWorld } from "./earth-tracker";
+import { createNearEarthRock } from "./near-earth";
 import { EARTH_SPEC, NEAR_EARTH } from "./solar-config";
 import { mulberry32 } from "./space-math";
 
 /**
  * Near-Earth asteroids: instanced irregular rocks that travel with Earth and
  * pass close beside it. Motion is expressed in Earth-local coordinates (in
- * Earth radii), so the whole field follows Earth along its orbit. Every rock
- * keeps a lateral impact parameter larger than Earth's radius plus the rock's
- * own size, so it can never hit Earth.
+ * Earth radii), so the whole field follows Earth along its orbit. The orbit
+ * model in `near-earth.ts` keeps every rock's lateral impact parameter larger
+ * than Earth's radius plus the rock's own size, so it can never hit Earth.
  */
 
 const ROCK_COLORS = ["#8a8178", "#6e655d", "#9b9288", "#5d5852", "#7c746b", "#a39a8f"];
-
-interface Rock {
-  dir: THREE.Vector3;
-  lateral: THREE.Vector3;
-  /** Distance along `dir` in Earth radii. */
-  s: number;
-  speed: number;
-  /** Base radius in Earth radii. */
-  baseR: number;
-  stretch: THREE.Vector3;
-  rot: THREE.Vector3;
-  spin: THREE.Vector3;
-}
-
-function makeRock(rand: () => number, initial: boolean): Rock {
-  const angle = rand() * Math.PI * 2;
-  const dir = new THREE.Vector3(
-    Math.cos(angle),
-    Math.sin(angle) * 0.85,
-    (rand() - 0.5) * 0.75,
-  ).normalize();
-
-  const helper = new THREE.Vector3(rand() - 0.5, rand() - 0.5, 0.35).cross(dir);
-  if (helper.lengthSq() < 1e-6) helper.set(0, 1, 0);
-  helper.normalize();
-
-  const baseR = NEAR_EARTH.rockMin + Math.pow(rand(), 1.4) * (NEAR_EARTH.rockMax - NEAR_EARTH.rockMin);
-  const stretch = new THREE.Vector3(
-    0.76 + rand() * 0.56,
-    0.72 + rand() * 0.58,
-    0.78 + rand() * 0.52,
-  );
-  const rockMaxR = baseR * Math.max(stretch.x, stretch.y, stretch.z);
-
-  // Closest approach to Earth centre: Earth radius + rock radius + clear gap.
-  const impact = 1.05 + rockMaxR + 0.35 + rand() * 1.3;
-  const lateral = helper.multiplyScalar(impact);
-
-  return {
-    dir,
-    lateral,
-    s: initial ? (rand() * 2 - 1) * NEAR_EARTH.passHalf : -NEAR_EARTH.passHalf,
-    speed: NEAR_EARTH.speedMin + rand() * (NEAR_EARTH.speedMax - NEAR_EARTH.speedMin),
-    baseR,
-    stretch,
-    rot: new THREE.Vector3(rand() * Math.PI * 2, rand() * Math.PI * 2, rand() * Math.PI * 2),
-    spin: new THREE.Vector3(
-      (rand() - 0.5) * 3.0,
-      (rand() - 0.5) * 3.0,
-      (rand() - 0.5) * 2.4,
-    ),
-  };
-}
 
 export function createRockGeometry(detail: number) {
   const geo = new THREE.IcosahedronGeometry(1, detail);
@@ -95,16 +44,17 @@ export function createRockGeometry(detail: number) {
   return geo;
 }
 
-export function Asteroids({ low }: { low: boolean }) {
-  const count = low ? NEAR_EARTH.countLow : NEAR_EARTH.countWide;
+export function Asteroids({ quality }: { quality: QualityLevel }) {
+  const settings = QUALITY_SETTINGS[quality];
+  const count = settings.nearEarthCount;
   const meshRef = useRef<THREE.InstancedMesh>(null);
 
-  const geometry = useMemo(() => createRockGeometry(low ? 0 : 1), [low]);
+  const geometry = useMemo(() => createRockGeometry(settings.rockDetail), [settings.rockDetail]);
   useEffect(() => () => geometry.dispose(), [geometry]);
 
   const rocks = useMemo(() => {
     const rand = mulberry32(31415926);
-    return Array.from({ length: count }, () => makeRock(rand, true));
+    return Array.from({ length: count }, () => createNearEarthRock(rand, true));
   }, [count]);
 
   const liveRand = useRef(mulberry32(27182818));
@@ -148,7 +98,7 @@ export function Asteroids({ low }: { low: boolean }) {
       rock.rot.z += rock.spin.z * dt;
 
       if (rock.s > NEAR_EARTH.passHalf) {
-        const fresh = makeRock(rand, false);
+        const fresh = createNearEarthRock(rand, false);
         fresh.s = -NEAR_EARTH.passHalf;
         Object.assign(rock, fresh);
       }

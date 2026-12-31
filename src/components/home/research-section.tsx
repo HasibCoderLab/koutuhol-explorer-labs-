@@ -101,6 +101,20 @@ export async function ResearchSection() {
                     <p className="mt-4 text-[14.5px] leading-7 text-muted-foreground">
                       {tier.description[locale]}
                     </p>
+                    <div className="mt-5 flex items-center gap-2" aria-hidden="true">
+                      {[0, 1, 2].map((dot) => {
+                        const filled = dot < 3 - index;
+                        return (
+                          <span
+                            key={dot}
+                            className="h-1.5 flex-1 rounded-full"
+                            style={{
+                              background: filled ? tier.color : "rgba(248,250,252,0.12)",
+                            }}
+                          />
+                        );
+                      })}
+                    </div>
                   </li>
                 );
               })}

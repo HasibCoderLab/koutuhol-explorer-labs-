@@ -73,16 +73,16 @@ export default async function CategoryDetailPage({
   return (
     <>
       {/* Category hero */}
-      <section className="relative overflow-hidden pt-28 pb-12 sm:pt-32 sm:pb-16">
+      <section className="relative overflow-hidden bg-[linear-gradient(180deg,#0b1024_0%,#050711_100%)] pt-28 pb-12 sm:pt-32 sm:pb-16">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 right-[-10%] size-[30rem] rounded-full opacity-25 blur-[130px]"
-          style={{ background: `radial-gradient(circle, ${category.art.to}, transparent 70%)` }}
+          className="pointer-events-none absolute -top-24 right-[-10%] size-[30rem] rounded-full opacity-15 blur-[140px]"
+          style={{ background: `radial-gradient(circle, ${category.art.to}, transparent 72%)` }}
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-20 left-[-12%] size-[24rem] rounded-full opacity-20 blur-[120px]"
-          style={{ background: `radial-gradient(circle, ${category.art.from}, transparent 70%)` }}
+          className="pointer-events-none absolute top-20 left-[-12%] size-[24rem] rounded-full opacity-12 blur-[130px]"
+          style={{ background: `radial-gradient(circle, ${category.art.from}, transparent 72%)` }}
         />
 
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -103,7 +103,7 @@ export default async function CategoryDetailPage({
               <h1 className="font-heading mt-5 text-[clamp(2.1rem,5.2vw,3.7rem)] leading-[1.15] font-bold text-balance text-foreground">
                 {category.name[loc]}
               </h1>
-              <p className="mt-5 max-w-2xl text-[15.5px] leading-8 text-foreground/75 sm:text-[17px] sm:leading-9">
+              <p className="mt-5 max-w-2xl text-[16px] leading-8 text-foreground/82 sm:text-[17.5px] sm:leading-9">
                 {category.description[loc]}
               </p>
               <p className="font-latin mt-6 inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.2em] text-muted-foreground/80 uppercase">
@@ -126,7 +126,7 @@ export default async function CategoryDetailPage({
       </section>
 
       {/* Topics in this category */}
-      <section className="relative bg-[#050711] py-14 sm:py-18 lg:py-20">
+      <section className="relative bg-[linear-gradient(180deg,#050711_0%,#070c1a_100%)] py-14 sm:py-18 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <SectionHeading

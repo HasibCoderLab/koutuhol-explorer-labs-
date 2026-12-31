@@ -48,7 +48,7 @@ export default async function ContactPage() {
         description={t("description")}
       />
 
-      <div className="relative bg-[#050711] pt-2 pb-20 sm:pb-24">
+      <div className="relative bg-[linear-gradient(180deg,#0b1024_0%,#050711_20%,#050711_100%)] pt-2 pb-20 sm:pb-24">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
           <Reveal className="lg:col-span-5">
             <div className="lg:sticky lg:top-28">

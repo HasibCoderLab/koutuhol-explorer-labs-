@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { scrollStore } from "@/components/experience/scroll-store";
+import { heroJourneyState } from "@/lib/scroll-progress";
 import { TAN_HALF_FOV, getFraming } from "./solar-config";
 
 /**
@@ -70,10 +72,16 @@ export function CameraRig() {
     const elevation =
       (framing.elevationDeg * Math.PI) / 180 - sy * framing.parallaxElevation;
 
-    const horizontal = Math.cos(elevation) * framing.distance;
+    // Gentle scroll-linked push-in as the Sun swells and releases the blast.
+    // At progress 0 the factor is exactly 1, so the resting framing is intact.
+    const { sunSwell, blast } = heroJourneyState(scrollStore.get().heroProgress);
+    const push = 1 - (sunSwell - 1) * 0.09 - blast * 0.05;
+    const distance = framing.distance * push;
+
+    const horizontal = Math.cos(elevation) * distance;
     camera.position.set(
       Math.sin(azimuth) * horizontal,
-      Math.sin(elevation) * framing.distance,
+      Math.sin(elevation) * distance,
       Math.cos(azimuth) * horizontal,
     );
     camera.up.set(0, 1, 0);

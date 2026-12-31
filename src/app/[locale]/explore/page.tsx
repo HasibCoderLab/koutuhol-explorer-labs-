@@ -54,7 +54,7 @@ export default async function ExplorePage({
         description={t("description")}
       />
 
-      <div className="relative bg-[#050711] pt-4 pb-20 sm:pb-24">
+      <div className="relative bg-[linear-gradient(180deg,#0b1024_0%,#050711_24%,#050711_100%)] pt-4 pb-20 sm:pb-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {/* Published content: real videos do not exist yet; show sample MDX stories. */}
           <Reveal>

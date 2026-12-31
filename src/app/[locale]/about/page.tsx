@@ -70,7 +70,7 @@ export default async function AboutPage() {
         description={t("description")}
       />
 
-      <div className="relative bg-[#050711]">
+      <div className="relative bg-[linear-gradient(180deg,#0b1024_0%,#050711_18%,#050711_100%)]">
         {/* Story + mission/vision */}
         <section className="py-10 sm:py-14">
           <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">

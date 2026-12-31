@@ -1,15 +1,28 @@
-import { getTranslations } from "next-intl/server";
-import { LuCircleCheck } from "react-icons/lu";
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
+import { LuCircleCheck, LuLightbulb } from "react-icons/lu";
 import { QuestionForm } from "@/components/forms/question-form";
 import { Reveal } from "@/components/motion/reveal";
 import { SectionHeading } from "@/components/site/section-heading";
+import { getQuestionOfTheDay } from "@/content/question-of-the-day";
+import { asLocale } from "@/content/types";
+import { useEffect, useState } from "react";
 
 /**
  * Audience question section: editorial copy on the left, validated form on the
  * right. This is the `#ask` anchor target used by the header/footer links.
  */
-export async function QuestionSection() {
-  const t = await getTranslations("Home.Question");
+export function QuestionSection() {
+  const t = useTranslations("Home.Question");
+  const locale = asLocale(useLocale());
+  const [qotd, setQotd] = useState(() => getQuestionOfTheDay(new Date("2026-01-01T00:00:00Z")));
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      setQotd(getQuestionOfTheDay(new Date()));
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, []);
   const points = [t("point1"), t("point2"), t("point3")];
 
   return (
@@ -43,10 +56,28 @@ export async function QuestionSection() {
               </li>
             ))}
           </ul>
+
+          <div className="mt-8 rounded-2xl border border-brand-cyan/15 bg-white/[0.03] p-5 backdrop-blur-sm">
+            <p className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.2em] text-brand-cyan uppercase">
+              <LuLightbulb aria-hidden="true" className="size-3.5" />
+              {t("dailyEyebrow")}
+            </p>
+            <p className="font-heading mt-3 text-xl leading-snug font-bold text-foreground">
+              {qotd.question[locale]}
+            </p>
+            <p className="mt-2 text-sm leading-7 text-muted-foreground">
+              <span className="font-medium text-foreground/80">{t("dailyPromptLabel")}: </span>
+              {qotd.prompt[locale]}
+            </p>
+          </div>
         </Reveal>
 
         <Reveal delay={0.1} className="lg:col-span-7">
-          <QuestionForm />
+          <QuestionForm
+            suggestedQuestion={qotd.question[locale]}
+            suggestedLabel={t("dailyUse")}
+            suggestedPrompt={qotd.prompt[locale]}
+          />
         </Reveal>
       </div>
     </section>

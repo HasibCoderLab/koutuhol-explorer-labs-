@@ -2,6 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { LuArrowRight, LuArrowUpRight, LuStar } from "react-icons/lu";
 import { CategoryIcon } from "@/components/icons/category-icon";
 import { PlanetArt } from "@/components/categories/planet-art";
+import { ThemeWorldPreview } from "@/components/home/theme-world-preview";
 import type { Category } from "@/content/categories";
 import { getTopicsByCategory } from "@/content/topics";
 import { asLocale } from "@/content/types";
@@ -78,10 +79,19 @@ export async function CategoryCard({
 
       {featured ? (
         <>
-          <PlanetArt
-            art={category.art}
-            className="relative mx-auto mt-2 -mb-2 w-[64%] max-w-[230px] transition-transform duration-700 group-hover:scale-[1.04]"
-          />
+          {category.id === "human-science" ||
+          category.id === "what-if" ||
+          category.id === "real-world-mysteries" ? (
+            <ThemeWorldPreview
+              id={category.id}
+              className="transition-transform duration-700 group-hover:scale-[1.04]"
+            />
+          ) : (
+            <PlanetArt
+              art={category.art}
+              className="relative mx-auto mt-2 -mb-2 w-[64%] max-w-[230px] transition-transform duration-700 group-hover:scale-[1.04]"
+            />
+          )}
           <div className="relative mt-2 flex flex-1 flex-col">
             {firstTopic && (
               <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-brand-cyan/20 bg-brand-cyan/[0.07] px-2.5 py-1 text-[10.5px] font-semibold tracking-[0.14em] text-brand-cyan uppercase">

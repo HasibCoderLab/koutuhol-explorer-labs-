@@ -11,7 +11,9 @@
     "aboutTitle": "About",
     "researchTitle": "Research Policy",
     "contactTitle": "Contact",
-    "notFoundTitle": "Page not found"
+    "notFoundTitle": "Page not found",
+    "mindLabTitle": "Mind Lab",
+    "discoveryTitle": "Discovery Timeline"
   },
   "Common": {
     "brandName": "Koutuhol Explorer Labs",
@@ -51,7 +53,9 @@
     "menuDescription": "Every section of Koutuhol Explorer Labs in one place.",
     "mobileNavLabel": "Mobile navigation",
     "moreLabel": "More",
-    "askQuestion": "Ask a question"
+    "askQuestion": "Ask a question",
+    "mindLab": "Mind Lab",
+    "discovery": "Discovery"
   },
   "Home": {
     "Hero": {
@@ -104,7 +108,19 @@
       "description": "What question is circling in your mind? Science, space, the mind or a “what if” — send us any curiosity. We will build future videos around the best questions.",
       "point1": "Ask about any topic — no account needed",
       "point2": "Selected questions may become a future video topic",
-      "point3": "Your email is used only to reply to you"
+      "point3": "Your email is used only to reply to you",
+      "dailyEyebrow": "Question of the day",
+      "dailyTitle": "Today's curiosity",
+      "dailyUse": "Use this question",
+      "dailyPromptLabel": "Prompt"
+    },
+    "Atlas": {
+      "eyebrow": "Map of curiosity",
+      "title": "Curiosity",
+      "titleAccent": "Atlas",
+      "description": "Eight themes, many questions. Pick a theme to see the questions we are exploring.",
+      "openCategory": "Open category",
+      "questions": "Questions"
     }
   },
   "Footer": {
@@ -323,5 +339,52 @@
     "title": "Something went wrong",
     "description": "There was a problem loading this page. Please try again shortly.",
     "retry": "Try again"
+  },
+  "MindLab": {
+    "eyebrow": "Small browser-based experiments",
+    "title": "Mind",
+    "titleAccent": "Lab",
+    "description": "These small interactions are for curiosity and learning only. They are not a medical or psychological diagnosis.",
+    "noteTitle": "Important note",
+    "noteBody": "These are small demos that run in your browser. Results can change with screen size, device, attention, or fatigue — so do not use them as a diagnosis or professional assessment.",
+    "reactionTitle": "Reaction Time",
+    "reactionDescription": "When the screen turns green, click/tap as quickly as you can.",
+    "reactionWait": "Wait... get ready for green.",
+    "reactionReady": "Click now!",
+    "reactionTooSoon": "Too soon! Wait for green.",
+    "reactionResult": "Your reaction time",
+    "reactionStart": "Start",
+    "reactionAgain": "Try again",
+    "stroopTitle": "Stroop Test",
+    "stroopDescription": "Choose the button that matches the ink color, not the word meaning.",
+    "stroopScore": "Score",
+    "stroopRound": "Round",
+    "stroopStart": "Start",
+    "stroopAgain": "Play again",
+    "stroopCorrect": "Correct!",
+    "stroopWrong": "Not quite. Focus on the ink color.",
+    "stroopDone": "Done! Your result",
+    "ms": "ms",
+    "colors": {
+      "red": "Red",
+      "blue": "Blue",
+      "green": "Green",
+      "yellow": "Yellow"
+    }
+  },
+  "Discovery": {
+    "eyebrow": "How discovery moves forward",
+    "title": "Discovery",
+    "titleAccent": "Timeline",
+    "description": "See how a question can move toward evidence, testing, and conclusions. Then sort example claims into Fact, Hypothesis, or Speculation in a small game.",
+    "timelineTitle": "From question to discovery",
+    "gameTitle": "Evidence Game",
+    "gameDescription": "Read each statement and choose which claim level it belongs to. This is a small learning game.",
+    "gameCorrect": "Correct!",
+    "gameWrong": "The right level is",
+    "score": "Score",
+    "next": "Next",
+    "restart": "Restart",
+    "done": "Game complete!"
   }
 }

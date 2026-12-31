@@ -5,6 +5,7 @@ import { getMessages, getTranslations } from "next-intl/server";
 import { Hind_Siliguri, Inter, Noto_Sans_Bengali, Space_Grotesk } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { ExperienceRoot } from "@/components/experience/experience-root";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { Toaster } from "@/components/ui/sonner";
@@ -158,8 +159,13 @@ export default async function LocaleLayout({
           <div className="absolute inset-x-0 bottom-0 h-[42vh] bg-gradient-to-t from-[#050711] via-[#050711]/70 to-transparent" />
         </div>
 
+        {/* Shared experience shell: one WebGL canvas for every scene, a native
+            scroll controller and the static fallback for reduced-motion /
+            no-WebGL / failure cases. */}
+        <ExperienceRoot />
+
         <noscript>
-          <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
+          <style>{`[data-reveal]{opacity:1!important;transform:none!important;filter:none!important}.hero-journey-spacer{display:none!important}.hero-stage{position:relative!important}.hero-next-section{margin-top:0!important}`}</style>
         </noscript>
 
         <a

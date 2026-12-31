@@ -63,7 +63,7 @@ export default async function ResearchPolicyPage() {
         description={t("description")}
       />
 
-      <div className="relative bg-[#050711] pt-2 pb-20 sm:pb-24">
+      <div className="relative bg-[linear-gradient(180deg,#0b1024_0%,#050711_20%,#050711_100%)] pt-2 pb-20 sm:pb-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {/* Three tiers */}
           <section>

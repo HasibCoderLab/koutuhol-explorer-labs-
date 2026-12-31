@@ -89,14 +89,14 @@ export default async function StoryDetailPage({
         }}
       />
 
-      <section className="relative overflow-hidden pt-28 pb-12 sm:pt-32 sm:pb-16">
+      <section className="relative overflow-hidden bg-[linear-gradient(180deg,#0b1024_0%,#050711_100%)] pt-28 pb-12 sm:pt-32 sm:pb-16">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 right-[-10%] size-[30rem] rounded-full bg-brand-cyan/[0.12] blur-[130px]"
+          className="pointer-events-none absolute -top-24 right-[-10%] size-[30rem] rounded-full bg-brand-cyan/[0.08] blur-[140px]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-24 left-[-12%] size-[24rem] rounded-full bg-brand-purple/[0.12] blur-[120px]"
+          className="pointer-events-none absolute top-24 left-[-12%] size-[24rem] rounded-full bg-brand-purple/[0.08] blur-[130px]"
         />
 
         <div className="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
@@ -121,7 +121,7 @@ export default async function StoryDetailPage({
             </h1>
 
             {entry.summary && (
-              <p className="mt-5 max-w-2xl text-[16px] leading-8 text-foreground/80 sm:text-[17.5px] sm:leading-9">
+              <p className="mt-5 max-w-2xl text-[16px] leading-8 text-foreground/84 sm:text-[18px] sm:leading-9">
                 {entry.summary}
               </p>
             )}
@@ -168,7 +168,7 @@ export default async function StoryDetailPage({
           ) : null}
 
           <Reveal className="mt-10">
-            <div className="rounded-[2rem] border border-white/[0.07] bg-[#0B1024]/60 p-6 sm:p-10">
+            <div className="rounded-[2rem] border border-white/[0.06] bg-[#0a1022]/75 p-6 sm:p-10">
               <Body />
             </div>
           </Reveal>
